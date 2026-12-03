@@ -1,6 +1,6 @@
 # Builds everything on GitHub — no Android Studio needed.
 # Actions tab → "Build APK + deploy bundle" → Run workflow → download the artifacts when it finishes.
-# Optional: Settings → Secrets and variables → Actions → Variables → API_URL (default https://bkmotors.in/api)
+# Optional: Settings → Secrets and variables → Actions → Variables → API_URL (default: Railway live URL; set https://bkmotors.in/api after moving to own domain)
 name: Build APK + deploy bundle
 
 on:
@@ -12,7 +12,7 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     env:
-      API_URL: ${{ vars.API_URL || 'https://bkmotors.in/api' }}
+      API_URL: ${{ vars.API_URL || 'https://bkmotors.up.railway.app/api' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      API_URL: ${{ vars.API_URL || 'https://bkmotors.in/api' }}
+      API_URL: ${{ vars.API_URL || 'https://bkmotors.up.railway.app/api' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
