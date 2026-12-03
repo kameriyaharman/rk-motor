@@ -1,0 +1,16 @@
+Options -Indexes
+RewriteEngine On
+
+# Many shared hosts drop the Authorization header — pass it through to PHP.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Never serve these directly.
+RewriteRule ^(config\.php|config\.sample\.php|lib/|modules/|database/) - [F,L]
+
+# Uploaded files are served as-is.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^uploads/ - [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
