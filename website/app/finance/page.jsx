@@ -1,3 +1,4 @@
+import { Ic } from '@/components/Icons';
 import { IMG } from '@/lib/images';
 import Emi from '@/components/Emi';
 import EnquiryForm from '@/components/EnquiryForm';
@@ -23,9 +24,9 @@ export default function Page() {
       <section className="alt"><div className="wrap">
         <Partners kind="finance" title="Our finance partners" />
         <div className="grid3" style={{ marginTop: 30 }}>
-          <div className="card"><h4>📄 Documents needed</h4><ul className="list"><li>Aadhaar &amp; PAN</li><li>Address proof</li><li>Bank statement (3 months)</li><li>2 photos</li></ul></div>
-          <div className="card"><h4>⚡ How it works</h4><p className="muted">Choose vehicle → submit documents → approval in 1–2 days → pay down payment → ride home.</p></div>
-          <div className="card"><h4>ℹ Good to know</h4><p className="muted">Loan approval, interest rate and tenure are decided by the lender based on your eligibility.</p></div>
+          <div className="card"><h4><Ic n="doc" /> Documents needed</h4><ul className="list"><li>Aadhaar &amp; PAN</li><li>Address proof</li><li>Bank statement (3 months)</li><li>2 photos</li></ul></div>
+          <div className="card"><h4><Ic n="ev" /> How it works</h4><p className="muted">Choose vehicle → submit documents → approval in 1–2 days → pay down payment → ride home.</p></div>
+          <div className="card"><h4><Ic n="info" /> Good to know</h4><p className="muted">Loan approval, interest rate and tenure are decided by the lender based on your eligibility.</p></div>
         </div>
       </div></section>
     </>

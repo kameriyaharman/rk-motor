@@ -1,4 +1,5 @@
 'use client';
+import { Ic } from '@/components/Icons';
 import { useState } from 'react';
 import { get } from '@/lib/api';
 
@@ -19,7 +20,7 @@ export default function RcTrack() {
         <label><span>Phone used at purchase</span><input value={phone} inputMode="numeric" maxLength={10} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} placeholder="10 digits" required /></label>
       </div><button className="btn red full">Track</button></form>
       {err && <div className="bad" style={{ marginTop: 12 }}>{err}</div>}
-      {r && <div className="track">{r.steps.map((s, i) => <div key={s} className={i < r.step ? 'on' : ''}><i>{i < r.step ? '✓' : i + 1}</i>{s}</div>)}</div>}
+      {r && <div className="track">{r.steps.map((s, i) => <div key={s} className={i < r.step ? 'on' : ''}><i>{i < r.step ? <Ic n="check" /> : i + 1}</i>{s}</div>)}</div>}
     </div>
   );
 }

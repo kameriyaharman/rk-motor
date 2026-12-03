@@ -1,3 +1,4 @@
+import { Ic } from '@/components/Icons';
 import { IMG } from '@/lib/images';
 import { HeroStats } from '@/components/Home';
 
@@ -15,13 +16,13 @@ export default function Page() {
         <h2>Complete Two-Wheeler Solutions</h2>
         <p>At BK Motors, we go beyond buying and selling vehicles. Our goal is to support customers throughout their two-wheeler ownership journey with practical solutions tailored to their needs.</p>
         <div className="grid3">
-          {[['🏍', 'Buy', 'Explore a range of pre-owned bikes and scooters to find the right combination of performance, practicality, and budget.'],
-            ['💰', 'Sell', 'Get assistance in selling your existing two-wheeler through a straightforward and customer-friendly process.'],
-            ['💱', 'Exchange', 'Upgrade your ride with exchange assistance designed to make changing vehicles more convenient.'],
-            ['🔧', 'Service & Maintenance', 'Access assistance with vehicle servicing and maintenance to help keep your two-wheeler road-ready.'],
-            ['🏦', 'Finance Assistance', 'Explore available financing options with support throughout the application process, subject to lender eligibility and approval.'],
-            ['📄', 'Ownership Transfer', 'Receive guidance with the documentation and procedures required to transfer vehicle ownership.']].map(([i, t, d]) => (
-            <div className="card svc" key={t}><div className="ic">{i}</div><h3>{t}</h3><p>{d}</p></div>
+          {[['motorcycle', 'Buy', 'Explore a range of pre-owned bikes and scooters to find the right combination of performance, practicality, and budget.'],
+            ['sell', 'Sell', 'Get assistance in selling your existing two-wheeler through a straightforward and customer-friendly process.'],
+            ['exchange', 'Exchange', 'Upgrade your ride with exchange assistance designed to make changing vehicles more convenient.'],
+            ['wrench', 'Service & Maintenance', 'Access assistance with vehicle servicing and maintenance to help keep your two-wheeler road-ready.'],
+            ['finance', 'Finance Assistance', 'Explore available financing options with support throughout the application process, subject to lender eligibility and approval.'],
+            ['doc', 'Ownership Transfer', 'Receive guidance with the documentation and procedures required to transfer vehicle ownership.']].map(([i, t, d]) => (
+            <div className="card svc reveal" key={t}><div className="ic badge"><Ic n={i} size={24} /></div><h3>{t}</h3><p>{d}</p></div>
           ))}
         </div>
         <h2>Built on Trust. Driven by Service.</h2>

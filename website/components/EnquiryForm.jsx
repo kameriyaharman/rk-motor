@@ -1,4 +1,5 @@
 'use client';
+import { Ic } from '@/components/Icons';
 import { useState } from 'react';
 import { post } from '@/lib/api';
 
@@ -46,11 +47,11 @@ export default function EnquiryForm({ kind, fields, extra = {}, button = 'Send e
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" onChange={(e) => set('website', e.target.value)} />
       </div>
       {photos && (
-        <label className="upload">📷 {files.length ? `${files.length} photo(s) selected` : photos}
+        <label className="upload"><Ic n="camera" /> {files.length ? `${files.length} photo(s) selected` : photos}
           <input type="file" accept="image/*" multiple hidden onChange={(e) => setFiles([...e.target.files].slice(0, 6))} />
         </label>
       )}
-      {msg?.ok && <div className="ok">✓ {msg.ok}</div>}
+      {msg?.ok && <div className="ok"><Ic n="check" /> {msg.ok}</div>}
       {msg?.err && <div className="bad">{msg.err}</div>}
       <button className="btn red full" disabled={busy}>{busy ? 'Sending…' : button}</button>
     </form>

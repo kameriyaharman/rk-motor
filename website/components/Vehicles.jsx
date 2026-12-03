@@ -1,4 +1,5 @@
 'use client';
+import { Ic } from '@/components/Icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { get } from '@/lib/api';
@@ -33,7 +34,7 @@ export default function Vehicles() {
   return (
     <div className="wrap listing">
       <aside className={'filters' + (open ? '' : ' closed')}>
-        <button className="btn full" style={{ marginBottom: 10 }} onClick={() => setOpen(!open)}>⚙ Filters {open ? '▲' : '▼'}</button>
+        <button className="btn full" style={{ marginBottom: 10 }} onClick={() => setOpen(!open)}><Ic n="filters" /> Filters {open ? '▲' : '▼'}</button>
         <div className="fbody">
           <h5>Vehicle type</h5>
           {radio('type', '', 'All')}{(data?.facets.types || []).map((t) => radio('type', t.name, `${t.name} (${t.n})`))}
@@ -55,7 +56,7 @@ export default function Vehicles() {
       <div>
         <div className="toolbar">
           <b>{data ? `${data.total} vehicles in stock` : 'Loading…'}</b>
-          <input placeholder="🔍 Search model…" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && set({ search })} onBlur={() => search !== q.search && set({ search })} />
+          <input placeholder="Search model…" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && set({ search })} onBlur={() => search !== q.search && set({ search })} />
           <select value={q.sort} onChange={(e) => set({ sort: e.target.value })}>
             <option value="">Sort: Newest first</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="km">KM: lowest first</option><option value="year">Year: newest first</option>
           </select>

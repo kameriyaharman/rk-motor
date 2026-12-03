@@ -3,6 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { SiteProvider } from '@/lib/site';
 import FloatWa from '@/components/FloatWa';
+import { Reveal } from '@/components/Motion';
 
 export const metadata = {
   title: { default: 'BK Motors — Pre-owned Bikes & Scooty Showroom, North 24 Parganas', template: '%s · BK Motors' },
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
           <main>{children}</main>
           <Footer />
           <FloatWa />
+          <Reveal />
         </SiteProvider>
       </body>
     </html>

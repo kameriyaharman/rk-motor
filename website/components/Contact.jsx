@@ -1,4 +1,5 @@
 'use client';
+import { Ic } from '@/components/Icons';
 import { useSearchParams } from 'next/navigation';
 import EnquiryForm from './EnquiryForm';
 import { useSite, waLink, telLink } from '@/lib/site';
@@ -21,12 +22,12 @@ export default function Contact() {
       <div>
         <div className="card" style={{ marginBottom: 16 }}>
           <h4>Visit the showroom</h4>
-          <p>📍 {s.address}</p><p>📞 <a href={telLink(site)}>{s.phone}</a></p><p>✉ <a href={`mailto:${s.email}`}>{s.email}</a></p><p>🕘 {s.timings}</p>
-          <div className="actions"><a className="btn" href={waLink(site)} target="_blank" rel="noreferrer">💬 WhatsApp</a><a className="btn" href={telLink(site)}>📞 Call now</a>
-            <a className="btn" target="_blank" rel="noreferrer" href={s.map_link || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('BK Motors ' + s.address)}`}>🧭 Directions</a></div>
+          <p className="iline"><Ic n="pin" />{s.address}</p><p className="iline"><Ic n="phone" /><a href={telLink(site)}>{s.phone}</a></p><p className="iline"><Ic n="mail" /><a href={`mailto:${s.email}`}>{s.email}</a></p><p className="iline"><Ic n="clock" />{s.timings}</p>
+          <div className="actions"><a className="btn" href={waLink(site)} target="_blank" rel="noreferrer"><Ic n="whatsapp" className="wa" /> WhatsApp</a><a className="btn" href={telLink(site)}><Ic n="phone" /> Call now</a>
+            <a className="btn" target="_blank" rel="noreferrer" href={s.map_link || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('BK Motors ' + s.address)}`}><Ic n="directions" /> Directions</a></div>
         </div>
-        {s.map_embed ? <iframe className="map" src={s.map_embed} loading="lazy" title="BK Motors map" /> : <a className="map" href={s.map_link} target="_blank" rel="noreferrer">📍 Open BK Motors on Google Maps</a>}
-        <div className="actions">{s.facebook && <a className="btn" href={s.facebook} target="_blank" rel="noreferrer">📘 Facebook</a>}{s.youtube && <a className="btn" href={s.youtube} target="_blank" rel="noreferrer">▶ YouTube</a>}</div>
+        {s.map_embed ? <iframe className="map" src={s.map_embed} loading="lazy" title="BK Motors map" /> : <a className="map" href={s.map_link} target="_blank" rel="noreferrer"><Ic n="pin" size={28} /> Open BK Motors on Google Maps</a>}
+        <div className="actions">{s.facebook && <a className="btn" href={s.facebook} target="_blank" rel="noreferrer"><Ic n="facebook" className="fb" /> Facebook</a>}{s.youtube && <a className="btn" href={s.youtube} target="_blank" rel="noreferrer"><Ic n="youtube" className="yt" /> YouTube</a>}</div>
       </div>
     </div>
   );

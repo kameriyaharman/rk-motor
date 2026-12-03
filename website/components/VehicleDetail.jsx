@@ -1,4 +1,5 @@
 'use client';
+import { Ic } from '@/components/Icons';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -27,12 +28,12 @@ export default function VehicleDetail() {
       <div className="wrap detail">
         <div>
           <div className="gallery-main"><Photo src={v.photos[img]} alt={v.make_model} />
-            <span className="tag">✓ Quality checked</span>{v.photos.length > 0 && <span className="year">📷 {img + 1} / {v.photos.length}</span>}</div>
+            <span className="tag"><Ic n="quality" size={12} /> Quality checked</span>{v.photos.length > 0 && <span className="year"><Ic n="camera" size={12} /> {img + 1} / {v.photos.length}</span>}</div>
           {v.photos.length > 1 && <div className="thumbs">{v.photos.map((p, i) => <img key={p} src={p} alt="" className={i === img ? 'on' : ''} onClick={() => setImg(i)} />)}</div>}
           <div className="card" style={{ marginTop: 18 }}>
             <h4>What we checked</h4>
-            <div className="checks"><span>✅ Engine &amp; clutch</span><span>✅ Brakes &amp; tyres</span><span>✅ Electricals &amp; lights</span><span>✅ Chassis &amp; frame no.</span>
-              <span>{v.documents.rc ? '✅' : '⏳'} RC</span><span>{v.documents.insurance ? '✅' : '⏳'} Insurance</span></div>
+            <div className="checks">{['Engine & clutch', 'Brakes & tyres', 'Electricals & lights', 'Chassis & frame no.'].map((x) => <span key={x}><Ic n="quality" className="ok-ic" /> {x}</span>)}
+              <span><Ic n={v.documents.rc ? 'quality' : 'pending'} className="ok-ic" /> RC</span><span><Ic n={v.documents.insurance ? 'quality' : 'pending'} className="ok-ic" /> Insurance</span></div>
             {v.description && <p className="muted" style={{ marginBottom: 0 }}>{v.description}</p>}
           </div>
         </div>
@@ -49,8 +50,8 @@ export default function VehicleDetail() {
           </div>
           <div className="actions">
             <a href="#enquire" className="btn red">Book a test ride</a>
-            <a href={waLink(site, msg)} className="btn" target="_blank" rel="noreferrer">💬 WhatsApp</a>
-            <a href={telLink(site)} className="btn">📞 Call</a>
+            <a href={waLink(site, msg)} className="btn" target="_blank" rel="noreferrer"><Ic n="whatsapp" className="wa" /> WhatsApp</a>
+            <a href={telLink(site)} className="btn"><Ic n="phone" /> Call</a>
           </div>
           {v.finance_available && <Emi price={v.price} down={v.finance_down} compact />}
           <div className="card" id="enquire" style={{ marginTop: 16 }}>

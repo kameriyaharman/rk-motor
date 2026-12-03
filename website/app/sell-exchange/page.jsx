@@ -1,3 +1,4 @@
+import { Ic } from '@/components/Icons';
 import { IMG } from '@/lib/images';
 import EnquiryForm from '@/components/EnquiryForm';
 
@@ -23,7 +24,7 @@ export default function Page() {
               ]} />
           </div>
           <div>
-            <div className="card" style={{ marginBottom: 16 }}><h4>🎁 Exchange bonus</h4><p className="muted" style={{ margin: 0 }}>Exchange your current two-wheeler against any vehicle in our showroom and get an extra bonus on your old vehicle's price.</p></div>
+            <div className="card" style={{ marginBottom: 16 }}><h4><Ic n="gift" /> Exchange bonus</h4><p className="muted" style={{ margin: 0 }}>Exchange your current two-wheeler against any vehicle in our showroom and get an extra bonus on your old vehicle's price.</p></div>
             <div className="card"><h4>Documents to bring</h4><ul className="list"><li>RC book / smart card</li><li>Insurance copy</li><li>Owner ID (Aadhaar / PAN)</li><li>NOC if a loan was taken</li><li>Both keys</li></ul></div>
           </div>
         </div>

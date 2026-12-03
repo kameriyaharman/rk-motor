@@ -1,25 +1,32 @@
+import { Ic } from '@/components/Icons';
 import Link from 'next/link';
 import { IMG } from '@/lib/images';
+import HeroBike from '@/components/HeroBike';
 import { HeroStats, QuickSearch, FreshArrivals, OfferBar, Handovers, SellCta, Emi, Partners } from '@/components/Home';
 
 const SERVICES = [
-  ['💱', 'Sell – Purchase – Exchange', 'Best price for your old vehicle, same-day payment and an extra bonus on exchange.', IMG.scooterOrange],
-  ['🏦', 'Finance facility available', 'Low down payment with IDFC First, Shriram Finance and Bike Bazar.', IMG.ride],
-  ['✅', 'Best quality assurance', 'Engine, brakes, tyres, electricals and papers inspected before sale.', IMG.mechanic],
-  ['🛡', 'Insurance at best price', 'New policy, renewal and HPA endorsement for any two-wheeler.', IMG.helmet],
-  ['📄', 'Hassle-free RC transfer', 'Ownership transfer done in 7 days — guaranteed.', IMG.scooterBlue],
-  ['🏛', 'RTO support', 'Challan payment, driving licence, CF update and tax update.', IMG.naked],
+  ['exchange', 'Sell – Purchase – Exchange', 'Best price for your old vehicle, same-day payment and an extra bonus on exchange.', IMG.scooterOrange],
+  ['finance', 'Finance facility available', 'Low down payment with IDFC First, Shriram Finance and Bike Bazar.', IMG.ride],
+  ['quality', 'Best quality assurance', 'Engine, brakes, tyres, electricals and papers inspected before sale.', IMG.mechanic],
+  ['shield', 'Insurance at best price', 'New policy, renewal and HPA endorsement for any two-wheeler.', IMG.helmet],
+  ['doc', 'Hassle-free RC transfer', 'Ownership transfer done in 7 days — guaranteed.', IMG.scooterBlue],
+  ['rto', 'RTO support', 'Challan payment, driving licence, CF update and tax update.', IMG.naked],
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="hero" style={{ '--hero-img': `url(${IMG.hero})` }}><div className="wrap">
-        <div className="eyebrow">Est. 2020 · West Bengal</div>
-        <h1>Find the ride<br />that <em>moves you.</em></h1>
-        <p className="lead">Best premium pre-owned 2-wheeler showroom in West Bengal since 2020. Quality-checked bikes &amp; scooters, clear papers, easy finance and RC transfer done for you.</p>
-        <div className="cta"><Link href="/vehicles/" className="btn red">Explore vehicles ↗</Link><Link href="/sell-exchange/" className="btn ghost">Sell / exchange your bike</Link><Link href="/contact/?kind=test_ride" className="btn ghost">Book a test ride</Link></div>
-        <HeroStats />
+      <section className="hero"><div className="speedlines" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div><div className="wrap">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <div className="eyebrow h-in" style={{ '--d': '0ms' }}>Est. 2020 · West Bengal</div>
+            <h1 className="h-in" style={{ '--d': '120ms' }}>Find the ride<br />that <em>moves you.</em></h1>
+            <p className="lead h-in" style={{ '--d': '240ms' }}>Best premium pre-owned 2-wheeler showroom in West Bengal since 2020. Quality-checked bikes &amp; scooters, clear papers, easy finance and RC transfer done for you.</p>
+            <div className="cta h-in" style={{ '--d': '360ms' }}><Link href="/vehicles/" className="btn red shine">Explore vehicles ↗</Link><Link href="/sell-exchange/" className="btn ghost">Sell / exchange your bike</Link><Link href="/contact/?kind=test_ride" className="btn ghost">Book a test ride</Link></div>
+          </div>
+          <HeroBike />
+        </div>
+        <div className="h-in" style={{ '--d': '480ms' }}><HeroStats /></div>
         <QuickSearch />
       </div></section>
 
@@ -29,7 +36,7 @@ export default function Home() {
       <section className="alt"><div className="wrap">
         <div className="eyebrow">Everything under one roof</div><h2>Buy, sell, finance — we handle the rest</h2>
         <div className="grid3" style={{ marginTop: 22 }}>
-          {SERVICES.map(([i, t, d, img]) => <div className="card svc photo" key={t}><div className="ph" style={{ backgroundImage: `url(${img})` }}><span className="ic">{i}</span></div><div className="tx"><h3>{t}</h3><p>{d}</p></div></div>)}
+          {SERVICES.map(([i, t, d, img]) => <div className="card svc photo" key={t}><div className="ph" style={{ backgroundImage: `url(${img})` }}><span className="ic"><Ic n={i} size={22} /></span></div><div className="tx"><h3>{t}</h3><p>{d}</p></div></div>)}
         </div>
       </div></section>
 
