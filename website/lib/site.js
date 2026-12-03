@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { get } from './api';
+import CONTENT from './content.default.json';
 
 // Defaults are baked into the HTML (good for SEO); live values from ERP Settings replace them in the browser.
 export const DEFAULT_SITE = {
@@ -17,6 +18,7 @@ export const DEFAULT_SITE = {
     brand: ['Royal Enfield', 'KTM', 'Honda', 'Yamaha', 'Hero', 'Bajaj'].map((name) => ({ name })),
   },
   stats: { in_stock: null },
+  content: CONTENT,
 };
 
 const Ctx = createContext(DEFAULT_SITE);
@@ -24,7 +26,7 @@ export const useSite = () => useContext(Ctx);
 
 export function SiteProvider({ children }) {
   const [site, setSite] = useState(DEFAULT_SITE);
-  useEffect(() => { get('public/site').then((s) => setSite({ ...DEFAULT_SITE, ...s, settings: { ...DEFAULT_SITE.settings, ...s.settings } })).catch(() => {}); }, []);
+  useEffect(() => { get('public/site').then((s) => setSite({ ...DEFAULT_SITE, ...s, settings: { ...DEFAULT_SITE.settings, ...s.settings }, content: { ...CONTENT, ...(s.content || {}) } })).catch(() => {}); }, []);
   return <Ctx.Provider value={site}>{children}</Ctx.Provider>;
 }
 

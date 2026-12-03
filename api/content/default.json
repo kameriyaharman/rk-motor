@@ -1,0 +1,256 @@
+{
+ "topline": "Best premium pre-owned 2-wheeler showroom in West Bengal · since 2020",
+ "hero": {
+  "eyebrow": "Est. 2020 · West Bengal",
+  "title": "Find the ride",
+  "highlight": "that moves you.",
+  "subtitle": "Best premium pre-owned 2-wheeler showroom in West Bengal since 2020. Quality-checked bikes & scooters, clear papers, easy finance and RC transfer done for you."
+ },
+ "home_services": {
+  "eyebrow": "Everything under one roof",
+  "title": "Buy, sell, finance — we handle the rest",
+  "items": [
+   {
+    "icon": "exchange",
+    "title": "Sell – Purchase – Exchange",
+    "text": "Best price for your old vehicle, same-day payment and an extra bonus on exchange.",
+    "image": "https://images.unsplash.com/photo-1554223789-df81106a45ed?w=800&q=70&auto=format&fit=crop"
+   },
+   {
+    "icon": "finance",
+    "title": "Finance facility available",
+    "text": "Low down payment with IDFC First, Shriram Finance and Bike Bazar.",
+    "image": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&q=70&auto=format&fit=crop"
+   },
+   {
+    "icon": "quality",
+    "title": "Best quality assurance",
+    "text": "Engine, brakes, tyres, electricals and papers inspected before sale.",
+    "image": "https://images.unsplash.com/photo-1636761358757-0a616eb9e17e?w=800&q=70&auto=format&fit=crop"
+   },
+   {
+    "icon": "shield",
+    "title": "Insurance at best price",
+    "text": "New policy, renewal and HPA endorsement for any two-wheeler.",
+    "image": "https://images.unsplash.com/photo-1590506995460-d0d9892b54da?w=800&q=70&auto=format&fit=crop"
+   },
+   {
+    "icon": "doc",
+    "title": "Hassle-free RC transfer",
+    "text": "Ownership transfer done in 7 days — guaranteed.",
+    "image": "https://images.unsplash.com/photo-1503434396599-58ba8a18d932?w=800&q=70&auto=format&fit=crop"
+   },
+   {
+    "icon": "rto",
+    "title": "RTO support",
+    "text": "Challan payment, driving licence, CF update and tax update.",
+    "image": "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?w=800&q=70&auto=format&fit=crop"
+   }
+  ]
+ },
+ "standard": {
+  "eyebrow": "The BK standard",
+  "title": "A better way to buy your next two-wheeler",
+  "text": "No rushed decisions, no unclear history. Every vehicle is inspected, papers are verified and pricing is transparent — from first look to final handover.",
+  "image": "https://images.unsplash.com/photo-1578474005126-89909099fed6?w=1400&q=70&auto=format&fit=crop",
+  "points": [
+   {
+    "title": "Quality checked",
+    "text": "Engine, brakes, tyres, electricals & documents inspected."
+   },
+   {
+    "title": "Finance that fits",
+    "text": "Low down payment, EMI options with partner banks."
+   },
+   {
+    "title": "Support after sale",
+    "text": "7-day guaranteed RC transfer, insurance & servicing support."
+   }
+  ]
+ },
+ "finance": {
+  "eyebrow": "Finance & EMI",
+  "title": "Take it home with a small down payment",
+  "text": "Finance support from our partners. Bring basic KYC — we do the paperwork in the showroom.",
+  "image": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1400&q=70&auto=format&fit=crop"
+ },
+ "sell_cta": {
+  "title": "Want to sell or exchange your vehicle?",
+  "text": "Get the best price the same day. Extra bonus on exchange."
+ },
+ "testimonials": {
+  "title": "What our riders say",
+  "items": []
+ },
+ "services_page": {
+  "items": [
+   {
+    "icon": "exchange",
+    "title": "Sell – Purchase – Exchange",
+    "text": "Fair price for your old vehicle with same-day payment, and an extra bonus on exchange.",
+    "link": "/sell-exchange/"
+   },
+   {
+    "icon": "finance",
+    "title": "Finance facility available",
+    "text": "Two-wheeler loans with IDFC First, Shriram Finance and Bike Bazar. Low down payment.",
+    "link": "/finance/"
+   },
+   {
+    "icon": "quality",
+    "title": "Best quality assurance",
+    "text": "Every vehicle is inspected — engine, brakes, tyres, electricals, chassis and documents.",
+    "link": "/vehicles/"
+   },
+   {
+    "icon": "shield",
+    "title": "Insurance at best price",
+    "text": "New policy, renewal and HPA endorsement for any two-wheeler — bought here or outside.",
+    "link": ""
+   },
+   {
+    "icon": "doc",
+    "title": "Hassle-free RC transfer",
+    "text": "TO, HPA / HPT handled with the RTO. 7 days guaranteed. Track the status online below.",
+    "link": ""
+   },
+   {
+    "icon": "rto",
+    "title": "RTO support",
+    "text": "All paperwork with the RTO handled for you — no running around.",
+    "link": ""
+   },
+   {
+    "icon": "challan",
+    "title": "Challan payment",
+    "text": "Pending traffic challans checked and cleared for your vehicle.",
+    "link": ""
+   },
+   {
+    "icon": "licence",
+    "title": "Driving licence",
+    "text": "Help with learner and permanent driving licence applications.",
+    "link": ""
+   },
+   {
+    "icon": "refresh",
+    "title": "CF update",
+    "text": "Certificate of fitness renewal and update.",
+    "link": ""
+   },
+   {
+    "icon": "tax",
+    "title": "Tax update",
+    "text": "Road tax / token renewal and update.",
+    "link": ""
+   }
+  ]
+ },
+ "about": {
+  "image": "https://images.unsplash.com/photo-1606907568152-58fcb0a0a4e5?w=1000&q=70&auto=format&fit=crop",
+  "intro": "Established in 2020, BK Motors is a trusted destination for pre-owned bikes and scooters, committed to delivering a professional, transparent, and customer-focused two-wheeler experience.\n\nWe believe that finding the right vehicle should be simple, convenient, and reassuring. Whether you are purchasing your first scooter, upgrading to a motorcycle, selling your existing vehicle, or looking for an exchange, BK Motors brings essential two-wheeler services together under one roof.",
+  "solutions_title": "Complete Two-Wheeler Solutions",
+  "solutions_text": "At BK Motors, we go beyond buying and selling vehicles. Our goal is to support customers throughout their two-wheeler ownership journey with practical solutions tailored to their needs.",
+  "solutions": [
+   {
+    "icon": "motorcycle",
+    "title": "Buy",
+    "text": "Explore a range of pre-owned bikes and scooters to find the right combination of performance, practicality, and budget."
+   },
+   {
+    "icon": "sell",
+    "title": "Sell",
+    "text": "Get assistance in selling your existing two-wheeler through a straightforward and customer-friendly process."
+   },
+   {
+    "icon": "exchange",
+    "title": "Exchange",
+    "text": "Upgrade your ride with exchange assistance designed to make changing vehicles more convenient."
+   },
+   {
+    "icon": "wrench",
+    "title": "Service & Maintenance",
+    "text": "Access assistance with vehicle servicing and maintenance to help keep your two-wheeler road-ready."
+   },
+   {
+    "icon": "finance",
+    "title": "Finance Assistance",
+    "text": "Explore available financing options with support throughout the application process, subject to lender eligibility and approval."
+   },
+   {
+    "icon": "doc",
+    "title": "Ownership Transfer",
+    "text": "Receive guidance with the documentation and procedures required to transfer vehicle ownership."
+   }
+  ],
+  "sections": [
+   {
+    "title": "Built on Trust. Driven by Service.",
+    "text": "Since our establishment, we have worked towards building lasting customer relationships through responsible dealings, personal attention, and a commitment to customer satisfaction.\n\nWe understand that purchasing a pre-owned vehicle is an important decision. That is why we believe in helping customers make informed choices, understand the details of their purchase, and move forward with greater confidence.\n\nFor us, every customer relationship matters, and every vehicle transaction is an opportunity to earn trust."
+   },
+   {
+    "title": "Our Vision",
+    "text": "Our vision is to make BK Motors a preferred destination for two-wheeler solutions by continuously improving our services, strengthening customer relationships, and embracing the evolving needs of modern mobility.\n\nAs we look ahead, we aim to explore new opportunities, including electric two-wheelers, while maintaining the values that define our business: trust, transparency, service, and responsibility."
+   }
+  ],
+  "why_title": "Why Choose BK Motors?",
+  "why": [
+   "A complete destination for buying, selling, exchanging, and maintaining two-wheelers.",
+   "Options to suit different customer needs and budgets.",
+   "Customer-focused assistance throughout the vehicle transaction process.",
+   "Support with available finance facilities and ownership transfer procedures.",
+   "A long-term commitment to reliable service and lasting relationships."
+  ],
+  "closing": "BK Motors is more than a place to buy or sell a vehicle. It is a partner in your two-wheeler journey.\n\nThank you for being a part of our journey since 2020."
+ },
+ "pages": {
+  "vehicles": {
+   "eyebrow": "",
+   "title": "Buy your bike",
+   "subtitle": "Every vehicle here is in our showroom now — inspected, papers verified, price shown.",
+   "image": "https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=1400&q=70&auto=format&fit=crop"
+  },
+  "sell": {
+   "eyebrow": "Sell · Exchange",
+   "title": "Sell your bike in a day. Get paid the same day.",
+   "subtitle": "",
+   "image": "https://images.unsplash.com/photo-1519750292352-c9fc17322ed7?w=1400&q=70&auto=format&fit=crop"
+  },
+  "finance": {
+   "eyebrow": "Finance & EMI",
+   "title": "Ride now, pay in easy EMIs",
+   "subtitle": "Finance from our partners — documentation done at the showroom.",
+   "image": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1400&q=70&auto=format&fit=crop"
+  },
+  "services": {
+   "eyebrow": "Our services",
+   "title": "Before and after the sale — we've got you",
+   "subtitle": "",
+   "image": "https://images.unsplash.com/photo-1604260324056-45f7c778754a?w=1400&q=70&auto=format&fit=crop"
+  },
+  "gallery": {
+   "eyebrow": "Gallery",
+   "title": "Handovers, showroom & happy riders",
+   "subtitle": "",
+   "image": "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=1400&q=70&auto=format&fit=crop"
+  },
+  "about": {
+   "eyebrow": "About BK Motors",
+   "title": "Your Trust, Our Responsibility.",
+   "subtitle": "Your Journey. Your Ride. Our Responsibility.",
+   "image": "https://images.unsplash.com/photo-1578474005126-89909099fed6?w=1400&q=70&auto=format&fit=crop"
+  },
+  "contact": {
+   "eyebrow": "Contact & enquiry",
+   "title": "Visit the showroom or book a test ride",
+   "subtitle": "",
+   "image": "https://images.unsplash.com/photo-1503434396599-58ba8a18d932?w=1400&q=70&auto=format&fit=crop"
+  },
+  "terms": {
+   "eyebrow": "Notice / declaration",
+   "title": "Terms & conditions",
+   "subtitle": "Regarding purchase, sale & exchange of vehicles at BK Motors.",
+   "image": "https://images.unsplash.com/photo-1606907568152-58fcb0a0a4e5?w=1400&q=70&auto=format&fit=crop"
+  }
+ }
+}

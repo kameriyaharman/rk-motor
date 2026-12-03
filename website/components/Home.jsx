@@ -35,7 +35,7 @@ export function QuickSearch() {
     router.push('/vehicles/?' + p.toString());
   };
   return (
-    <div className="search-bar">
+    <div className="search-bar" style={{ marginTop: 0 }}>
       <label>Vehicle type<select value={q.type} onChange={(e) => setQ({ ...q, type: e.target.value })}><option value="">Bike / Scooty</option><option>Bike</option><option>Scooty</option></select></label>
       <label>Brand<select value={q.brand} onChange={(e) => setQ({ ...q, brand: e.target.value })}><option value="">All brands</option>{['Royal Enfield', 'KTM', 'Honda', 'Yamaha', 'Hero', 'Bajaj', 'TVS', 'Suzuki'].map((b) => <option key={b}>{b}</option>)}</select></label>
       <label>Budget<select value={q.budget} onChange={(e) => setQ({ ...q, budget: e.target.value })}><option value="">Any budget</option><option value="0-50000">Under ₹50,000</option><option value="50000-75000">₹50,000 – ₹75,000</option><option value="75000-100000">₹75,000 – ₹1,00,000</option><option value="100000-150000">₹1,00,000 – ₹1,50,000</option><option value="150000">Above ₹1,50,000</option></select></label>
@@ -86,11 +86,27 @@ export function Handovers() {
 
 export function SellCta() {
   const site = useSite();
+  const c = site.content.sell_cta;
   return (
     <div className="offer" style={{ background: 'linear-gradient(90deg,#1d1d24,#2a0d12)', border: '1px solid var(--line)' }}>
-      <div><h3>Want to sell or exchange your vehicle?</h3><p className="muted">Get the best price the same day. Extra bonus on exchange.</p></div>
+      <div><h3>{c.title}</h3><p className="muted">{c.text}</p></div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}><Link href="/sell-exchange/" className="btn red">Get price for my bike</Link><a href={waLink(site, 'Hi BK Motors, I want to sell my vehicle.')} className="btn" target="_blank" rel="noreferrer"><Ic n="whatsapp" className="wa" /> WhatsApp us</a></div>
     </div>
+  );
+}
+
+export function FinanceSection() {
+  const c = useSite().content.finance;
+  return (
+    <section className="alt" style={c.image ? { background: `linear-gradient(90deg, rgba(17,17,21,.97), rgba(17,17,21,.9)), url(${c.image}) center / cover` } : undefined}><div className="wrap two">
+      <div>
+        <div className="eyebrow">{c.eyebrow}</div><h2>{c.title}</h2>
+        <p className="muted">{c.text}</p>
+        <Partners kind="finance" title="Our finance partners" />
+        <Partners kind="insurance" title="Our insurance partners" />
+      </div>
+      <Emi />
+    </div></section>
   );
 }
 

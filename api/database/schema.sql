@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(60) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   name VARCHAR(120) NOT NULL,
-  role ENUM('admin','staff') NOT NULL DEFAULT 'staff',
+  role ENUM('admin','staff','website') NOT NULL DEFAULT 'staff',
   staff_id INT NULL,
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

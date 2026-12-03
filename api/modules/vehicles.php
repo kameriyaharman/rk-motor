@@ -163,7 +163,7 @@ route('DELETE', 'vehicles/{id}', function ($a) {
 
 // Photos for the website (multipart field "photos[]")
 route('POST', 'vehicles/{id}/photos', function ($a) {
-    require_admin();
+    require_web();
     $v = vehicle_by_id((int) $a['id']);
     $new = save_uploads('photos', 'vehicles', 12);
     if (!$new) fail('Choose at least one photo');
@@ -173,7 +173,7 @@ route('POST', 'vehicles/{id}/photos', function ($a) {
 });
 
 route('PUT', 'vehicles/{id}/photos', function ($a) { // reorder / remove: {photos: [...paths]}
-    require_admin();
+    require_web();
     $v = vehicle_by_id((int) $a['id']);
     $keep = array_values(array_intersect((array) (body()['photos'] ?? []), $v['photos']));
     foreach (array_diff($v['photos'], $keep) as $gone) {

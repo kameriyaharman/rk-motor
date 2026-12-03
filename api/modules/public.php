@@ -41,6 +41,7 @@ route('GET', 'public/site', function () {
     foreach (rows('SELECT kind, name, logo FROM partners ORDER BY sort_order, id') as $p) $partners[$p['kind']][] = ['name' => $p['name'], 'logo' => upload_url($p['logo'])];
     return [
         'settings' => $s,
+        'content' => site_content(),
         'partners' => $partners,
         'stats' => ['in_stock' => (int) val("SELECT COUNT(*) FROM vehicles WHERE show_on_website = 1 AND tag_price IS NOT NULL AND status IN " . PUBLIC_STATUSES)],
     ];

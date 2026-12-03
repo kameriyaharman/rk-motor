@@ -26,7 +26,7 @@ route('POST', 'auth/password', function () {
 
 // ---- admin: user management ----
 route('GET', 'users', function () {
-    require_admin();
+    require_web();
     return rows('SELECT u.id, u.username, u.name, u.role, u.active, u.staff_id, s.staff_code FROM users u LEFT JOIN staff s ON s.id = u.staff_id ORDER BY u.role, u.name');
 });
 
@@ -38,7 +38,7 @@ route('POST', 'users', function () {
     $id = insert('users', [
         'username' => req($b, 'username', 'User ID'),
         'name' => req($b, 'name', 'Name'),
-        'role' => one_of($b['role'] ?? 'staff', ['admin', 'staff'], 'Role', false),
+        'role' => one_of($b['role'] ?? 'staff', ['admin', 'staff', 'website'], 'Role', false),
         'staff_id' => int_or_null($b['staff_id'] ?? null),
         'password_hash' => password_hash($pw, PASSWORD_DEFAULT),
     ]);
@@ -50,7 +50,7 @@ route('PUT', 'users/{id}', function ($a) {
     $b = body();
     $d = [];
     foreach (['name', 'username'] as $k) if (isset($b[$k])) $d[$k] = req($b, $k);
-    if (isset($b['role'])) $d['role'] = one_of($b['role'], ['admin', 'staff'], 'Role', false);
+    if (isset($b['role'])) $d['role'] = one_of($b['role'], ['admin', 'staff', 'website'], 'Role', false);
     if (isset($b['active'])) $d['active'] = $b['active'] ? 1 : 0;
     if (!empty($b['password'])) {
         if (strlen((string) $b['password']) < 6) fail('Password must be at least 6 characters');

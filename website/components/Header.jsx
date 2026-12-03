@@ -18,7 +18,7 @@ export default function Header() {
   return (
     <>
       <div className="topline"><div className="wrap">
-        <span>● Best premium pre-owned 2-wheeler showroom in West Bengal · since 2020</span>
+        <span>● {site.content.topline}</span>
         <span><a href={telLink(site)}><Ic n="phone" size={13} /> {s.phone}</a> · {s.timings}</span>
       </div></div>
       <header className="header"><div className="wrap">

@@ -225,27 +225,34 @@ select:focus, input:focus, textarea:focus { border-color: var(--red); }
 .speedlines i { position: absolute; height: 2px; width: 140px; right: -160px; top: calc(12% + var(--i) * 9%); background: linear-gradient(90deg, transparent, rgba(255,59,74,.55)); animation: speed 2.6s linear infinite; animation-delay: calc(var(--i) * -0.33s); opacity: .55; }
 @keyframes speed { to { transform: translateX(-130vw); } }
 
-.hero-bike { position: relative; width: 100%; }
-.hb-svg { width: 100%; height: auto; overflow: visible; }
-.hb-body { transform-box: view-box; transform-origin: 310px 320px; animation: bikeDrop 1s cubic-bezier(.55,0,.75,.2) both, bikeLand .35s ease-out 1s forwards, bikeDrift 1.5s cubic-bezier(.25,.8,.3,1) 1.35s forwards, bikeIdle 3s ease-in-out 3s infinite; }
-@keyframes bikeDrop { 0% { transform: translateY(-560px) rotate(-14deg); } 100% { transform: translateY(0) rotate(0); } }
-@keyframes bikeLand { 0% { transform: scale(1.04, .9); } 60% { transform: scale(.98, 1.03) translateY(-6px); } 100% { transform: none; } }
-@keyframes bikeDrift { 0% { transform: translateX(0) rotate(0); } 35% { transform: translateX(-46px) rotate(-7deg) skewX(4deg); } 70% { transform: translateX(-18px) rotate(3deg); } 100% { transform: none; } }
-@keyframes bikeIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.wheel { transform-box: view-box; animation: spin .45s linear 1.3s 4; }
-@keyframes spin { to { transform: rotate(-360deg); } }
-.drop-lines { opacity: 0; animation: dropLines 1s ease-out both; }
-@keyframes dropLines { 0% { opacity: .9; transform: translateY(-80px); } 80% { opacity: .6; } 100% { opacity: 0; transform: translateY(40px); } }
-.hb-shadow { fill: rgba(0,0,0,.55); transform-box: view-box; transform-origin: 300px 322px; animation: shadowIn 1s ease-in both; }
-@keyframes shadowIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.skid { fill: none; stroke: rgba(30,30,36,.9); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 520; stroke-dashoffset: 520; animation: skid 1.1s ease-out 1.4s forwards; }
-.skid.two { stroke-width: 5; opacity: .7; }
+.hero-bike { position: relative; width: 100%; aspect-ratio: 880 / 600; perspective: 900px; }
+.hb-move { position: absolute; left: 4%; right: 2%; top: 0; transform-origin: 18% 92%; animation: bikeDrop .95s cubic-bezier(.55,0,.75,.2) both, bikeLand .35s ease-out .95s forwards, bikeDrift 1.6s cubic-bezier(.25,.8,.3,1) 1.3s forwards, bikeIdle 3.2s ease-in-out 3s infinite; }
+.hb-img { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 24px rgba(0,0,0,.55)); }
+@keyframes bikeDrop { 0% { transform: translateY(-140%) rotate(-10deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(0) rotate(0); } }
+@keyframes bikeLand { 0% { transform: scale(1.03, .93); } 55% { transform: scale(.99, 1.02) translateY(-8px); } 100% { transform: none; } }
+@keyframes bikeDrift {
+  0% { transform: none; }
+  30% { transform: translateX(-9%) rotateY(-22deg) rotate(-5deg); }
+  60% { transform: translateX(-4%) rotateY(-10deg) rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes bikeIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.hb-light { position: absolute; right: 8%; top: 30%; width: 70px; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,200,.9), transparent); filter: blur(2px); opacity: 0; animation: light 2.6s ease-in-out 2.6s infinite; }
+@keyframes light { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
+.hb-ground { position: absolute; left: 0; right: 0; bottom: 3%; width: 100%; height: 20%; overflow: visible; }
+.hb-shadow { fill: rgba(0,0,0,.6); transform-box: fill-box; transform-origin: center; animation: shadowIn .95s ease-in both; }
+@keyframes shadowIn { from { transform: scale(.15); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.skid { fill: none; stroke: rgba(24,24,30,.95); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: skid 1.2s ease-out 1.35s forwards; }
+.skid.two { stroke-width: 6; opacity: .65; }
 @keyframes skid { to { stroke-dashoffset: 0; } }
-.puff { opacity: 0; transform-box: fill-box; transform-origin: center; animation: puff 1.6s ease-out both; }
-.puff.p0 { animation-delay: 1.35s; } .puff.p1 { animation-delay: 1.45s; } .puff.p2 { animation-delay: 1.55s; } .puff.p3 { animation-delay: 1.65s; } .puff.p4 { animation-delay: 1.75s; } .puff.p5 { animation-delay: 1.85s; }
-@keyframes puff { 0% { opacity: 0; transform: scale(.3) translate(0, 0); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(3) translate(-50px, -30px); } }
-.headlight { animation: headlight 2.4s ease-in-out 2.4s infinite; }
-@keyframes headlight { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.hb-smoke { position: absolute; left: 0; bottom: 0; width: 40%; height: 60%; pointer-events: none; }
+.puff { position: absolute; left: 10%; bottom: 0; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(225,225,232,.8), rgba(225,225,232,0)); opacity: 0; animation: puff 1.8s ease-out both; }
+.puff.p0 { animation-delay: 1.3s; } .puff.p1 { animation-delay: 1.4s; left: 2%; } .puff.p2 { animation-delay: 1.5s; left: 16%; } .puff.p3 { animation-delay: 1.6s; left: -6%; }
+.puff.p4 { animation-delay: 1.7s; left: 8%; } .puff.p5 { animation-delay: 1.85s; left: -12%; } .puff.p6 { animation-delay: 2s; left: 4%; }
+@keyframes puff { 0% { opacity: 0; transform: scale(.3) translate(0, 0); } 20% { opacity: .95; } 100% { opacity: 0; transform: scale(2.8) translate(-36%, -30%); } }
+.drop-lines { position: absolute; inset: 0 0 40% 0; pointer-events: none; }
+.drop-lines i { position: absolute; top: 0; width: 3px; height: 34%; border-radius: 3px; background: linear-gradient(180deg, transparent, #ff3b4a); opacity: 0; animation: dropLines .95s ease-out both; }
+@keyframes dropLines { 0% { opacity: .9; transform: translateY(-60%); } 80% { opacity: .5; } 100% { opacity: 0; transform: translateY(80%); } }
 
 /* ================= site-wide motion ================= */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
@@ -276,3 +283,5 @@ select:focus, input:focus, textarea:focus { border-color: var(--red); }
 }
 .social .fb { color: #1877f2; } .social .yt { color: #ff0000; } .social .wa { color: #25d366; }
 .footer a .ico { color: var(--red2); }
+.quote p { color: #d8d8e0; font-size: 15px; } .stars { color: #fbbf24; letter-spacing: 2px; margin-bottom: 8px; }
+.quote .who { display: flex; gap: 10px; align-items: center; margin-top: 12px; } .quote .who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }

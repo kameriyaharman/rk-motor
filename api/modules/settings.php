@@ -101,8 +101,12 @@ route('PUT', 'finance-partners/{id}', function ($a) {
 });
 
 // Website logos: finance / insurance partners and brands (multipart with "logo")
+route('GET', 'partners', function () {
+    require_web();
+    return array_map(fn($p) => $p + ['logo_url' => upload_url($p['logo'])], rows('SELECT * FROM partners ORDER BY kind, sort_order, id'));
+});
 route('POST', 'partners', function () {
-    require_admin();
+    require_web();
     $b = body();
     $logo = save_uploads('logo', 'partners', 1)[0] ?? null;
     return ['id' => insert('partners', [
@@ -111,7 +115,7 @@ route('POST', 'partners', function () {
     ])];
 });
 route('POST', 'partners/{id}', function ($a) { // multipart update (PHP can't read files on PUT)
-    require_admin();
+    require_web();
     $b = body();
     $d = [];
     if (isset($b['name'])) $d['name'] = req($b, 'name');
@@ -120,15 +124,15 @@ route('POST', 'partners/{id}', function ($a) { // multipart update (PHP can't re
     update('partners', (int) $a['id'], $d);
     return ['ok' => true];
 });
-route('DELETE', 'partners/{id}', function ($a) { require_admin(); q('DELETE FROM partners WHERE id = ?', [(int) $a['id']]); });
+route('DELETE', 'partners/{id}', function ($a) { require_web(); q('DELETE FROM partners WHERE id = ?', [(int) $a['id']]); });
 
 // Gallery
 route('GET', 'gallery', function () {
-    require_login();
+    require_web();
     return array_map(fn($g) => $g + ['url' => upload_url($g['path'])], rows('SELECT * FROM gallery ORDER BY sort_order, id DESC'));
 });
 route('POST', 'gallery', function () {
-    require_admin();
+    require_web();
     $b = body();
     $cat = one_of($b['category'] ?? 'Handovers', OPTIONS['gallery_category'], 'Category', false);
     $ids = [];
@@ -142,7 +146,7 @@ route('POST', 'gallery', function () {
     return ['ids' => $ids];
 });
 route('DELETE', 'gallery/{id}', function ($a) {
-    require_admin();
+    require_web();
     $p = val('SELECT path FROM gallery WHERE id = ?', [(int) $a['id']]);
     q('DELETE FROM gallery WHERE id = ?', [(int) $a['id']]);
     if ($p && is_file(__DIR__ . '/../' . $p)) @unlink(__DIR__ . '/../' . $p);

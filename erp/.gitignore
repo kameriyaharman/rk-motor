@@ -1,3 +1,4 @@
 node_modules
 dist
 android/app/build
+dist-admin

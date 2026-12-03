@@ -4,10 +4,8 @@ import { Err, useApp } from '../components/ui';
 import { inr } from '../format';
 
 const BIZ = [
-  ['business_name', 'Business name'], ['tagline', 'Tagline'], ['phone', 'Phone (shown on website & invoice)'], ['whatsapp', 'WhatsApp number (with 91, e.g. 918436325990)'],
-  ['email', 'Email'], ['whatsapp_link', 'WhatsApp business link (wa.me/message/…)'], ['facebook', 'Facebook page link'], ['youtube', 'YouTube channel link'], ['map_link', 'Google Maps location link'], ['address', 'Address'], ['timings', 'Timings'], ['stat_delivered', 'Vehicles delivered (e.g. 1800+)'], ['stat_rc_days', 'RC transfer days (guaranteed)'],
-  ['offer_title', 'Website offer title'], ['offer_text', 'Website offer text'], ['emi_rate', 'EMI calculator interest rate % (indicative)'],
-  ['map_embed', 'Google Maps embed link (src of the iframe)'], ['invoice_next', 'Next invoice number'],
+  ['business_name', 'Business name'], ['tagline', 'Tagline'], ['phone', 'Phone (printed on invoice)'], ['email', 'Email'],
+  ['address', 'Address (printed on invoice)'], ['invoice_next', 'Next invoice number'],
 ];
 
 function Section({ title, children }) { return <div className="card" style={{ marginBottom: 14 }}><h4>{title}</h4>{children}</div>; }
@@ -16,21 +14,16 @@ export default function Settings() {
   const { reloadMeta } = useApp();
   const [d, setD] = useState(null);
   const [s, setS] = useState({});
-  const [gallery, setGallery] = useState([]);
   const [users, setUsers] = useState([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [newAcc, setNewAcc] = useState({ name: '', opening_balance: '' });
   const [newFp, setNewFp] = useState('');
-  const [newP, setNewP] = useState({ kind: 'finance', name: '' });
-  const [gCat, setGCat] = useState('Handovers');
-  const [video, setVideo] = useState('');
   const [pw, setPw] = useState({ current: '', new: '' });
   const [newUser, setNewUser] = useState({ username: '', name: '', password: '', role: 'admin' });
 
   const load = () => {
     api('settings').then((r) => { setD(r); setS(r.settings); }).catch((e) => setErr(e.message));
-    api('gallery').then(setGallery).catch(() => {});
     api('users').then(setUsers).catch(() => {});
   };
   useEffect(load, []);
@@ -41,7 +34,7 @@ export default function Settings() {
   return (
     <>
       <Err msg={err} />{msg && <div className="ok-msg">{msg}</div>}
-      <Section title="Business & website details">
+      <Section title="Business details (invoice)">
         <div className="fgrid">
           {BIZ.map(([k, l]) => <div className="field" key={k}><label>{l}</label><input value={s[k] ?? ''} onChange={(e) => setS({ ...s, [k]: e.target.value })} /></div>)}
         </div>
@@ -77,45 +70,9 @@ export default function Settings() {
         </div>
       </Section>
 
-      <Section title="Website logos — finance partners, insurance partners, brands">
-        {['finance', 'insurance', 'brand'].map((k) => (
-          <div key={k} style={{ marginBottom: 8 }}>
-            <div className="section-t">{k === 'brand' ? 'Brands we deal with' : k + ' partners'}</div>
-            <div className="photos">
-              {d.partners.filter((p) => p.kind === k).map((p) => (
-                <div key={p.id} className="ph" style={{ width: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', color: '#111', fontSize: 12, textAlign: 'center' }}>
-                  {p.logo_url ? <img src={p.logo_url} alt={p.name} style={{ objectFit: 'contain' }} /> : p.name}
-                  <button title="Remove" onClick={() => confirm(`Remove ${p.name}?`) && run(() => api(`partners/${p.id}`, { method: 'DELETE' }))}>✕</button>
-                  <label title="Upload logo" style={{ position: 'absolute', bottom: 3, right: 3, background: 'rgba(0,0,0,.7)', color: '#fff', borderRadius: 6, padding: '0 6px', cursor: 'pointer' }}>
-                    ⬆<input type="file" accept="image/*" hidden onChange={(e) => { const fd = new FormData(); fd.append('logo', e.target.files[0]); run(() => api(`partners/${p.id}`, { method: 'POST', form: fd }), 'Logo uploaded'); }} />
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        <div className="toolbar" style={{ marginTop: 10 }}>
-          <select value={newP.kind} onChange={(e) => setNewP({ ...newP, kind: e.target.value })}><option value="finance">Finance partner</option><option value="insurance">Insurance partner</option><option value="brand">Brand</option></select>
-          <input placeholder="Name" value={newP.name} onChange={(e) => setNewP({ ...newP, name: e.target.value })} />
-          <button className="btn" onClick={() => run(async () => { const fd = new FormData(); fd.append('kind', newP.kind); fd.append('name', newP.name); await api('partners', { method: 'POST', form: fd }); setNewP({ ...newP, name: '' }); })}>＋ Add</button>
-        </div>
-      </Section>
-
-      <Section title="Website gallery — handovers, showroom, videos">
-        <div className="toolbar">
-          <select value={gCat} onChange={(e) => setGCat(e.target.value)}><option>Handovers</option><option>Showroom</option><option>Videos</option></select>
-          {gCat === 'Videos'
-            ? <><input placeholder="YouTube / Instagram link" value={video} onChange={(e) => setVideo(e.target.value)} style={{ flex: 1 }} /><button className="btn" onClick={() => run(async () => { const fd = new FormData(); fd.append('category', 'Videos'); fd.append('video_url', video); await api('gallery', { method: 'POST', form: fd }); setVideo(''); })}>＋ Add video</button></>
-            : <label className="btn primary">＋ Upload photos<input type="file" accept="image/*" multiple hidden onChange={(e) => { const fd = new FormData(); fd.append('category', gCat); [...e.target.files].forEach((f) => fd.append('photos[]', f)); run(() => api('gallery', { method: 'POST', form: fd }), 'Uploaded'); }} /></label>}
-        </div>
-        <div className="photos">
-          {gallery.map((g) => (
-            <div className="ph" key={g.id} title={g.category}>
-              {g.url ? <img src={g.url} alt="" /> : <div style={{ padding: 6, fontSize: 11 }}>▶ {g.video_url}</div>}
-              <button onClick={() => confirm('Remove from gallery?') && run(() => api(`gallery/${g.id}`, { method: 'DELETE' }))}>✕</button>
-            </div>
-          ))}
-        </div>
+      <Section title="Website">
+        <p className="muted" style={{ marginTop: 0 }}>Website text, photos, offer, contact & social links, logos, gallery and reviews are edited in the separate website admin panel.</p>
+        <a className="btn primary" href="../admin/" target="_blank" rel="noreferrer">Open website admin ↗</a>
       </Section>
 
       <Section title="Admin users">

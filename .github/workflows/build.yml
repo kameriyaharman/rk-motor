@@ -34,7 +34,8 @@ jobs:
           cp -r api bundle/public_html/api
           rm -rf bundle/public_html/api/tests bundle/public_html/api/config.php
           cp -r erp/dist/. bundle/erp/
-          sed -i "s#https://bkmotors.in/api#$API_URL#" bundle/erp/config.js
+          mkdir -p bundle/public_html/admin && cp -r erp/dist-admin/. bundle/public_html/admin/
+          sed -i "s#https://bkmotors.in/api#$API_URL#" bundle/erp/config.js bundle/public_html/admin/config.js
           cp DEPLOY.md bundle/
       - uses: actions/upload-artifact@v4
         with: { name: bkmotors-upload-bundle, path: bundle }

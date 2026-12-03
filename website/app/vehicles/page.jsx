@@ -1,4 +1,4 @@
-import { IMG } from '@/lib/images';
+import { PageHead } from '@/components/Content';
 import { Suspense } from 'react';
 import Vehicles from '@/components/Vehicles';
 
@@ -7,7 +7,7 @@ export const metadata = { title: 'Buy Your Bike — Pre-owned Bikes & Scooters i
 export default function Page() {
   return (
     <>
-      <div className="pagehead" style={{ '--ph-img': `url(${IMG.orangeBike})` }}><div className="wrap"><div className="crumbs">Home / Vehicles</div><h1>Buy your bike</h1><p className="muted">Every vehicle here is in our showroom now — inspected, papers verified, price shown.</p></div></div>
+      <PageHead page="vehicles" crumbs="Home / Vehicles" />
       <Suspense fallback={<div className="wrap muted" style={{ padding: 30 }}>Loading…</div>}><Vehicles /></Suspense>
     </>
   );

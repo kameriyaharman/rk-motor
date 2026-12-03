@@ -1,10 +1,11 @@
 // Tiny API client. Token lives in localStorage so the user stays logged in.
 export const API_URL = (import.meta.env.VITE_API_URL || window.BKM_API_URL || '/api').replace(/\/$/, '');
 
-let token = localStorage.getItem('bkm_token');
+const KEY = window.BKM_TOKEN_KEY || 'bkm_token';
+let token = localStorage.getItem(KEY);
 let onLogout = () => {};
 export const setLogoutHandler = (fn) => { onLogout = fn; };
-export const setToken = (t) => { token = t; t ? localStorage.setItem('bkm_token', t) : localStorage.removeItem('bkm_token'); };
+export const setToken = (t) => { token = t; t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); };
 export const hasToken = () => !!token;
 
 export async function api(path, { method = 'GET', body, query, form } = {}) {
