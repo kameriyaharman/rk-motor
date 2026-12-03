@@ -21,11 +21,12 @@ export default function Contact() {
       <div>
         <div className="card" style={{ marginBottom: 16 }}>
           <h4>Visit the showroom</h4>
-          <p>📍 {s.address}</p><p>📞 <a href={telLink(site)}>{s.phone}</a></p><p>✉ {s.email}</p><p>🕘 {s.timings}</p>
+          <p>📍 {s.address}</p><p>📞 <a href={telLink(site)}>{s.phone}</a></p><p>✉ <a href={`mailto:${s.email}`}>{s.email}</a></p><p>🕘 {s.timings}</p>
           <div className="actions"><a className="btn" href={waLink(site)} target="_blank" rel="noreferrer">💬 WhatsApp</a><a className="btn" href={telLink(site)}>📞 Call now</a>
-            <a className="btn" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('BK Motors ' + s.address)}`}>🧭 Directions</a></div>
+            <a className="btn" target="_blank" rel="noreferrer" href={s.map_link || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('BK Motors ' + s.address)}`}>🧭 Directions</a></div>
         </div>
-        {s.map_embed ? <iframe className="map" src={s.map_embed} loading="lazy" title="BK Motors map" /> : <div className="map">📍 Google Map · BK Motors</div>}
+        {s.map_embed ? <iframe className="map" src={s.map_embed} loading="lazy" title="BK Motors map" /> : <a className="map" href={s.map_link} target="_blank" rel="noreferrer">📍 Open BK Motors on Google Maps</a>}
+        <div className="actions">{s.facebook && <a className="btn" href={s.facebook} target="_blank" rel="noreferrer">📘 Facebook</a>}{s.youtube && <a className="btn" href={s.youtube} target="_blank" rel="noreferrer">▶ YouTube</a>}</div>
       </div>
     </div>
   );

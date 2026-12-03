@@ -5,7 +5,7 @@ import { inr } from '../format';
 
 const BIZ = [
   ['business_name', 'Business name'], ['tagline', 'Tagline'], ['phone', 'Phone (shown on website & invoice)'], ['whatsapp', 'WhatsApp number (with 91, e.g. 918436325990)'],
-  ['email', 'Email'], ['address', 'Address'], ['timings', 'Timings'], ['stat_delivered', 'Vehicles delivered (e.g. 1800+)'], ['stat_rc_days', 'RC transfer days (guaranteed)'],
+  ['email', 'Email'], ['whatsapp_link', 'WhatsApp business link (wa.me/message/…)'], ['facebook', 'Facebook page link'], ['youtube', 'YouTube channel link'], ['map_link', 'Google Maps location link'], ['address', 'Address'], ['timings', 'Timings'], ['stat_delivered', 'Vehicles delivered (e.g. 1800+)'], ['stat_rc_days', 'RC transfer days (guaranteed)'],
   ['offer_title', 'Website offer title'], ['offer_text', 'Website offer text'], ['emi_rate', 'EMI calculator interest rate % (indicative)'],
   ['map_embed', 'Google Maps embed link (src of the iframe)'], ['invoice_next', 'Next invoice number'],
 ];

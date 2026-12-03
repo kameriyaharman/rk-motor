@@ -6,7 +6,8 @@ import { get } from './api';
 export const DEFAULT_SITE = {
   settings: {
     business_name: 'BK Motors', tagline: 'Your Trust, Our Responsibility.', phone: '+91 84363 25990', whatsapp: '918436325990',
-    email: 'info@bkmotors.in', address: 'Chandpara Station Road, Near 2 No. Rail Gate, North 24 Parganas, West Bengal – 743245',
+    email: 'info.bkmotors@gmail.com', whatsapp_link: 'https://wa.me/message/TUK2GFSILYKIO1',
+    facebook: 'https://www.facebook.com/share/1A2TVj8czT/', youtube: 'https://youtube.com/@bkmotors.2020', map_link: 'https://maps.app.goo.gl/7zip3zAjoKQJqnB18', address: 'Chandpara Station Road, Near 2 No. Rail Gate, North 24 Parganas, West Bengal – 743245',
     timings: 'Mon – Sun · 10:00 AM – 8:00 PM', stat_delivered: '1800+', stat_rc_days: '7', emi_rate: '18',
     offer_title: 'Exchange bonus this month', offer_text: 'Exchange your old two-wheeler and get an extra bonus on its price.', map_embed: '',
   },
@@ -27,5 +28,7 @@ export function SiteProvider({ children }) {
   return <Ctx.Provider value={site}>{children}</Ctx.Provider>;
 }
 
-export const waLink = (site, text) => `https://wa.me/${(site.settings.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(text || 'Hi BK Motors, I have an enquiry.')}`;
+// General chat → the official WhatsApp business link; vehicle-specific chats → number with a pre-filled message.
+export const waLink = (site, text) => (!text && site.settings.whatsapp_link) ? site.settings.whatsapp_link
+  : `https://wa.me/${(site.settings.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(text || 'Hi BK Motors, I have an enquiry.')}`;
 export const telLink = (site) => `tel:${(site.settings.phone || '').replace(/[^\d+]/g, '')}`;
