@@ -178,3 +178,6 @@ select:focus, input:focus, textarea:focus { border-color: var(--red); }
 @media (max-width: 800px) { .fgrid4 { grid-template-columns: 1fr 1fr; } }
 .float-wa { position: fixed; right: 18px; bottom: 18px; z-index: 44; background: #25d366; color: #052e16; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 @media (max-width: 1000px) { .float-wa { display: none; } }
+
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo img { width: 48px; height: 48px; border-radius: 10px; }

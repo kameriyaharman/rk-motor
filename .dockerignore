@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/.next
+**/out
+**/dist
+api/config.php
+api/uploads/*
+!api/uploads/.htaccess
+.git

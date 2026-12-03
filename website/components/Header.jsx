@@ -21,7 +21,7 @@ export default function Header() {
         <span><a href={telLink(site)}>📞 {s.phone}</a> · {s.timings}</span>
       </div></div>
       <header className="header"><div className="wrap">
-        <Link href="/" className="logo"><b>BK <i>MOTORS</i></b><small>BIKE AND SCOOTY SHOWROOM</small></Link>
+        <Link href="/" className="logo"><img src="/logo.png" alt="BK Motors logo" /><span><b>BK <i>MOTORS</i></b><small>BIKE AND SCOOTY SHOWROOM</small></span></Link>
         <nav className={'nav' + (open ? ' open' : '')} onClick={() => setOpen(false)}>
           {NAV.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''}>{label}</Link>)}
         </nav>

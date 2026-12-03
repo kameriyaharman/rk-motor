@@ -2,12 +2,34 @@
 declare(strict_types=1);
 
 // ---------- config / db ----------
+function env_config(): array {
+    $e = fn($k, $d = null) => (getenv($k) !== false && getenv($k) !== '') ? getenv($k) : $d;
+    $host = $e('MYSQLHOST', $e('DB_HOST'));
+    $scheme = (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !empty($_SERVER['HTTPS'])) ? 'https' : 'http';
+    $origins = array_filter(array_map('trim', explode(',', (string) $e('CORS_ORIGINS', ''))));
+    if (!empty($_SERVER['HTTP_HOST'])) $origins[] = $scheme . '://' . $_SERVER['HTTP_HOST'];
+    return [
+        'db_dsn' => sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $e('MYSQLPORT', $e('DB_PORT', '3306')), $e('MYSQLDATABASE', $e('DB_NAME'))),
+        'db_user' => $e('MYSQLUSER', $e('DB_USER')),
+        'db_pass' => $e('MYSQLPASSWORD', $e('DB_PASS')),
+        'cors_origins' => array_merge($origins, ['https://localhost', 'capacitor://localhost', 'http://localhost']),
+        'base_url' => $e('BASE_URL', !empty($_SERVER['HTTP_HOST']) ? $scheme . '://' . $_SERVER['HTTP_HOST'] . '/api' : ''),
+        'session_days' => (int) $e('SESSION_DAYS', 30),
+        'timezone' => 'Asia/Kolkata',
+    ];
+}
+
 function cfg(string $key = null) {
     static $c = null;
     if ($c === null) {
         $file = __DIR__ . '/../config.php';
-        if (!is_file($file)) { fail('config.php missing — copy config.sample.php to config.php', 500); }
-        $c = require $file;
+        if (is_file($file)) {
+            $c = require $file;
+        } elseif (getenv('MYSQLHOST') || getenv('DB_HOST')) {
+            $c = env_config(); // Railway / Docker: settings come from environment variables
+        } else {
+            fail('config.php missing — copy config.sample.php to config.php', 500);
+        }
     }
     return $key === null ? $c : ($c[$key] ?? null);
 }

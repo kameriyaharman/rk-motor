@@ -22,7 +22,8 @@ export default function PrintSale() {
   const Head = ({ title }) => (
     <>
       <div className="ph-head">
-        <div className="biz"><b>B.K. Motors</b><div style={{ fontSize: 13, marginTop: 4 }}>{b.address}<br />M. {b.phone}</div></div>
+        <img src="./logo.png" alt="" style={{ width: 78, height: 78, borderRadius: 8, marginRight: 14 }} />
+        <div className="biz" style={{ flex: 1 }}><b>B.K. Motors</b><div style={{ fontSize: 13, marginTop: 4 }}>{b.address}<br />M. {b.phone}</div></div>
         <div className="r" style={{ fontSize: 14 }}><b style={{ fontSize: 18 }}>{title}</b><br />Invoice No: <b>{s.invoice_no}</b><br />Date: <b>{dmy(s.sale_date)}</b></div>
       </div>
       <div style={{ textAlign: 'center', fontSize: 12, fontFamily: 'Arial', fontWeight: 700, marginBottom: 6 }}>Pre-owned Bike, Scooty &amp; Car Sell / Purchase / Exchange</div>
@@ -124,6 +125,7 @@ export default function PrintSale() {
       {['all', 'terms'].includes(which) && (
         <div className={'print-page terms' + (which === 'all' ? ' page-break' : '')}>
           <div style={{ textAlign: 'center', borderBottom: '2px solid #111', paddingBottom: 8, marginBottom: 10 }}>
+            <img src="./logo.png" alt="" style={{ width: 64, height: 64, borderRadius: 8, margin: '0 auto 4px' }} />
             <b style={{ fontSize: 24, fontFamily: 'Georgia, serif' }}>BK MOTORS</b>
             <div style={{ fontSize: 12 }}>Pre-Owned 2 &amp; 4 Wheeler Showroom · Drive Your Dream</div>
             <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6 }}>NOTICE / DECLARATION — TERMS &amp; CONDITIONS REGARDING PURCHASE, SALE &amp; EXCHANGE</div>

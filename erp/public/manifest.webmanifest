@@ -1,1 +1,1 @@
-{ "name": "BK Motors ERP", "short_name": "BK ERP", "start_url": "./", "display": "standalone", "background_color": "#0f0f12", "theme_color": "#0f0f12", "icons": [] }
+{ "name": "BK Motors ERP", "short_name": "BK ERP", "start_url": "./", "display": "standalone", "background_color": "#0f0f12", "theme_color": "#0f0f12", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "logo.png", "sizes": "512x512", "type": "image/png" }] }

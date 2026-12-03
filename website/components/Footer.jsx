@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="footer"><div className="wrap fgrid4">
       <div>
-        <div className="logo"><b>BK <i>MOTORS</i></b><small>BIKE AND SCOOTY SHOWROOM</small></div>
+        <div className="logo"><img src="/logo.png" alt="BK Motors logo" style={{ width: 72, height: 72 }} /><span><b>BK <i>MOTORS</i></b><small>BIKE AND SCOOTY SHOWROOM</small></span></div>
         <p className="muted">{s.tagline} Hand-picked pre-owned bikes and scooters — checked, documented and handed over with complete clarity.</p>
       </div>
       <div><h5>Explore</h5><Link href="/vehicles/">Vehicles</Link><Link href="/sell-exchange/">Sell / Exchange</Link><Link href="/finance/">Finance & EMI</Link><Link href="/gallery/">Gallery</Link><Link href="/contact/">Enquiry</Link><Link href="/terms/">Terms &amp; conditions</Link></div>

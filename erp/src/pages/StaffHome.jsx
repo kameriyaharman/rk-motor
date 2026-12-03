@@ -19,7 +19,7 @@ export default function StaffHome() {
   const s = d?.summary || {};
   return (
     <div className="staff-app">
-      <div className="brand" style={{ border: 0, padding: '6px 0 14px', textAlign: 'center' }}><b>BK <span>MOTORS</span></b><small>BIKE AND SCOOTY SHOWROOM</small></div>
+      <div className="brand" style={{ border: 0, padding: '6px 0 14px', textAlign: 'center' }}><img src="./logo.png" alt="BK Motors" className="login-logo" /></div>
       <div className="card">
         <div className="muted" style={{ fontSize: 12 }}>Staff · {d?.staff?.staff_code} · {d?.staff?.name || user.name}</div>
         <div style={{ textAlign: 'center', marginTop: 10 }} className="muted">Today</div>

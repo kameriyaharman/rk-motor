@@ -29,7 +29,8 @@ try {
 
     // Path relative to this folder: /api/vehicles/3 → vehicles/3
     $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-    $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+    $base = str_ends_with($script, '/index.php') ? rtrim(str_replace('\\', '/', dirname($script)), '/') : '';
     if ($base !== '' && str_starts_with($uri, $base)) $uri = substr($uri, strlen($base));
     $path = trim(preg_replace('#^/?index\.php#', '', $uri), '/');
     if (isset($_GET['r'])) $path = trim((string) $_GET['r'], '/'); // works even without mod_rewrite

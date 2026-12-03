@@ -59,6 +59,7 @@ jobs:
         run: |
           [ -d android ] || npx cap add android
           npx cap sync android
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#011855' --splashBackgroundColor '#011855' || echo "icon generation skipped"
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../BK-Motors-ERP.apk
       - uses: actions/upload-artifact@v4

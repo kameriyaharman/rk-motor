@@ -57,7 +57,7 @@ function Login({ onLogin }) {
   return (
     <div className="login">
       <form onSubmit={submit}>
-        <div className="brand"><b>BK <span>MOTORS</span></b><small>BIKE AND SCOOTY SHOWROOM</small></div>
+        <div className="brand"><img src="./logo.png" alt="BK Motors" className="login-logo" /></div>
         {setup && <div className="ok-msg">First time setup — create the admin login.</div>}
         <Err msg={err} />
         {setup && <div className="field"><label>Your name</label><input value={name} onChange={(e) => setName(e.target.value)} /></div>}
@@ -100,7 +100,7 @@ function Shell({ user, logout }) {
     <div className="app">
       <div className={'backdrop' + (open ? ' open' : '')} onClick={() => setOpen(false)} />
       <aside className={'sidebar' + (open ? ' open' : '')}>
-        <div className="brand"><b>BK <span>MOTORS</span></b><small>BIKE AND SCOOTY SHOWROOM</small></div>
+        <div className="brand brand-row"><img src="./logo.png" alt="" /><div><b>BK <span>MOTORS</span></b><small>BIKE AND SCOOTY SHOWROOM</small></div></div>
         <nav className="nav">
           {NAV.map((n, i) => n.group ? <h6 key={i}>{n.group.toUpperCase()}</h6>
             : <NavLink key={n.path} to={n.path} end={n.path === '/'}><span>{n.icon}</span>{n.label}</NavLink>)}
