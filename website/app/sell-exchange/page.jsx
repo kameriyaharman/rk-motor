@@ -1,3 +1,4 @@
+import { IMG } from '@/lib/images';
 import EnquiryForm from '@/components/EnquiryForm';
 
 export const metadata = { title: 'Sell or Exchange Your Bike — Best Price, Same-day Payment', description: 'Sell or exchange your two-wheeler at BK Motors. Fair price, same-day payment, extra exchange bonus. We handle NOC and RC transfer.' };
@@ -7,7 +8,7 @@ const STEPS = [['Share details', 'Reg no., model, year, KM & photos'], ['Get a p
 export default function Page() {
   return (
     <>
-      <div className="pagehead"><div className="wrap"><div className="eyebrow">Sell · Exchange</div><h1>Sell your bike in a day.<br />Get paid the same day.</h1></div></div>
+      <div className="pagehead" style={{ '--ph-img': `url(${IMG.scooterRed})` }}><div className="wrap"><div className="eyebrow">Sell · Exchange</div><h1>Sell your bike in a day.<br />Get paid the same day.</h1></div></div>
       <section><div className="wrap">
         <div className="steps">{STEPS.map(([t, d], i) => <div className="step" key={t}><b className="n">{i + 1}</b><h4 style={{ margin: '0 0 4px' }}>{t}</h4><p className="muted" style={{ margin: 0 }}>{d}</p></div>)}</div>
         <div className="two">

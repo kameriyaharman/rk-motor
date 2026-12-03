@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { inr, km, ownerTxt } from '@/lib/api';
 
 export function Photo({ src, alt, className }) {
-  return src ? <img src={src} alt={alt} className={className} loading="lazy" /> : <div className={'nophoto ' + (className || '')}>🏍</div>;
+  return src ? <img src={src} alt={alt} className={className} loading="lazy" /> : <div className={'nophoto ' + (className || '')}><img src="/logo.png" alt="" /></div>;
 }
 
 export default function VehicleCard({ v }) {

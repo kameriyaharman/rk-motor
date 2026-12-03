@@ -1,3 +1,4 @@
+import { IMG } from '@/lib/images';
 import Link from 'next/link';
 import RcTrack from '@/components/RcTrack';
 import EnquiryForm from '@/components/EnquiryForm';
@@ -21,7 +22,7 @@ const S = [
 export default function Page() {
   return (
     <>
-      <div className="pagehead"><div className="wrap"><div className="eyebrow">Our services</div><h1>Before and after the sale — we've got you</h1></div></div>
+      <div className="pagehead" style={{ '--ph-img': `url(${IMG.workshopBike})` }}><div className="wrap"><div className="eyebrow">Our services</div><h1>Before and after the sale — we've got you</h1></div></div>
       <section><div className="wrap">
         <div className="grid3">{S.map(([i, t, d, href, cta]) => (
           <div className="card svc" key={t}><div className="ic">{i}</div><h3>{t}</h3><p>{d}</p>

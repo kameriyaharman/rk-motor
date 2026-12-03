@@ -1,3 +1,4 @@
+import { IMG } from '@/lib/images';
 import Emi from '@/components/Emi';
 import EnquiryForm from '@/components/EnquiryForm';
 import Partners from '@/components/Partners';
@@ -7,7 +8,7 @@ export const metadata = { title: 'Two-wheeler Finance & EMI Calculator', descrip
 export default function Page() {
   return (
     <>
-      <div className="pagehead"><div className="wrap"><div className="eyebrow">Finance &amp; EMI</div><h1>Ride now, pay in easy EMIs</h1><p className="muted">Finance from our partners — documentation done at the showroom.</p></div></div>
+      <div className="pagehead" style={{ '--ph-img': `url(${IMG.ride})` }}><div className="wrap"><div className="eyebrow">Finance &amp; EMI</div><h1>Ride now, pay in easy EMIs</h1><p className="muted">Finance from our partners — documentation done at the showroom.</p></div></div>
       <section><div className="wrap two">
         <div className="card" id="apply"><h4>Apply for finance</h4>
           <EnquiryForm kind="finance" button="Check eligibility" fields={[

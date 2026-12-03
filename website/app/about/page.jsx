@@ -1,3 +1,4 @@
+import { IMG } from '@/lib/images';
 import { HeroStats } from '@/components/Home';
 
 export const metadata = { title: 'About BK Motors — Your Trust, Our Responsibility', description: 'Established in 2020, BK Motors is a trusted destination for pre-owned bikes and scooters in West Bengal — buy, sell, exchange, finance and ownership transfer under one roof.' };
@@ -5,11 +6,12 @@ export const metadata = { title: 'About BK Motors — Your Trust, Our Responsibi
 export default function Page() {
   return (
     <>
-      <div className="pagehead"><div className="wrap"><div className="eyebrow">About BK Motors</div><h1>Your Trust, Our Responsibility.</h1><p className="muted">Your Journey. Your Ride. Our Responsibility.</p></div></div>
+      <div className="pagehead" style={{ '--ph-img': `url(${IMG.workshop})` }}><div className="wrap"><div className="eyebrow">About BK Motors</div><h1>Your Trust, Our Responsibility.</h1><p className="muted">Your Journey. Your Ride. Our Responsibility.</p></div></div>
       <section><div className="wrap prose" style={{ maxWidth: 860 }}>
         <p>Established in 2020, BK Motors is a trusted destination for pre-owned bikes and scooters, committed to delivering a professional, transparent, and customer-focused two-wheeler experience.</p>
         <p>We believe that finding the right vehicle should be simple, convenient, and reassuring. Whether you are purchasing your first scooter, upgrading to a motorcycle, selling your existing vehicle, or looking for an exchange, BK Motors brings essential two-wheeler services together under one roof.</p>
         <div style={{ margin: '30px 0' }}><HeroStats /></div>
+        <div className="imgband" style={{ backgroundImage: `url(${IMG.rider})`, minHeight: 320, marginBottom: 20 }} role="img" aria-label="Rider on a motorcycle" />
         <h2>Complete Two-Wheeler Solutions</h2>
         <p>At BK Motors, we go beyond buying and selling vehicles. Our goal is to support customers throughout their two-wheeler ownership journey with practical solutions tailored to their needs.</p>
         <div className="grid3">
