@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { Err } from '../components/ui';
 import { inr, dmy, inWords, num } from '../format';
+import { TERMS, TERMS_DECLARATION } from '../terms';
 
 // Retail Invoice + Delivery Note — same fields as BK Motors' paper books.
 export default function PrintSale() {
@@ -10,7 +11,7 @@ export default function PrintSale() {
   const nav = useNavigate();
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
-  const [which, setWhich] = useState('both');
+  const [which, setWhich] = useState('all');
   useEffect(() => { api(`sales/${id}/print`).then(setD).catch((e) => setErr(e.message)); }, [id]);
   if (err) return <Err msg={err} />;
   if (!d) return <div className="muted">Loading…</div>;
@@ -32,12 +33,13 @@ export default function PrintSale() {
       <div className="print-actions no-print">
         <button className="btn" onClick={() => nav(-1)}>← Back</button>
         <select className="input" value={which} onChange={(e) => setWhich(e.target.value)}>
-          <option value="both">Invoice + Delivery note</option><option value="invoice">Retail invoice only</option><option value="delivery">Delivery note only</option>
+          <option value="all">Invoice + Delivery note + Terms</option><option value="both">Invoice + Delivery note</option><option value="invoice">Retail invoice only</option>
+          <option value="delivery">Delivery note only</option><option value="terms">Terms &amp; conditions only</option>
         </select>
         <button className="btn primary" onClick={() => window.print()}>🖨 Print / Save PDF</button>
       </div>
 
-      {which !== 'delivery' && (
+      {['all', 'both', 'invoice'].includes(which) && (
         <div className="print-page">
           <Head title="RETAIL INVOICE" />
           <div className="bar">Customer details</div>
@@ -82,8 +84,8 @@ export default function PrintSale() {
         </div>
       )}
 
-      {which !== 'invoice' && (
-        <div className={'print-page' + (which === 'both' ? ' page-break' : '')}>
+      {['all', 'both', 'delivery'].includes(which) && (
+        <div className={'print-page' + (which !== 'delivery' ? ' page-break' : '')}>
           <Head title="DELIVERY NOTE" />
           <div className="bar">Customer details</div>
           <table><tbody>
@@ -116,6 +118,29 @@ export default function PrintSale() {
             <td>{tick(h.insurance)} Insurance</td><td>{tick(h.tax)} Tax receipt</td><td>{tick(h.puc)} PUC certificate</td><td>{tick(h.key)} Key</td><td>{tick(h.invoice)} Invoice</td>
           </tr></tbody></table>
           <div className="sig"><div>Buyer's Signature</div><div>Seller's Signature (For BK Motors)</div></div>
+        </div>
+      )}
+
+      {['all', 'terms'].includes(which) && (
+        <div className={'print-page terms' + (which === 'all' ? ' page-break' : '')}>
+          <div style={{ textAlign: 'center', borderBottom: '2px solid #111', paddingBottom: 8, marginBottom: 10 }}>
+            <b style={{ fontSize: 24, fontFamily: 'Georgia, serif' }}>BK MOTORS</b>
+            <div style={{ fontSize: 12 }}>Pre-Owned 2 &amp; 4 Wheeler Showroom · Drive Your Dream</div>
+            <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6 }}>NOTICE / DECLARATION — TERMS &amp; CONDITIONS REGARDING PURCHASE, SALE &amp; EXCHANGE</div>
+            <div style={{ fontSize: 12 }}>Invoice No: <b>{s.invoice_no}</b> · Date: <b>{dmy(s.sale_date)}</b> · Vehicle: <b>{s.make_model} ({s.reg_number})</b> · Customer: <b>{s.customer_name}</b></div>
+          </div>
+          {TERMS.map((t, i) => (
+            <div key={t.t} className="decl" style={{ marginBottom: 6 }}>
+              <b>{i + 1}. {t.t.toUpperCase()}</b>
+              {t.p.map((x) => <div key={x}>{x}</div>)}
+              {t.list && <div>{t.list.join(' · ')}</div>}
+              {t.table && <table style={{ width: 'auto', margin: '4px 0' }}><tbody><tr><th colSpan={2}>{t.table.title}</th></tr>{t.table.rows.map(([a, b]) => <tr key={a}><td>{a}</td><td className="r">{b}</td></tr>)}</tbody></table>}
+              {t.after && t.after.map((x) => <div key={x}>{x}</div>)}
+            </div>
+          ))}
+          <div className="decl"><b>SPECIAL DECLARATION</b>{TERMS_DECLARATION.map((x) => <div key={x}>{x}</div>)}</div>
+          <div className="decl" style={{ textAlign: 'center', marginTop: 6 }}><b>THANK YOU — BK MOTORS · Your Trust, Our Responsibility.</b></div>
+          <div className="sig" style={{ marginTop: 40 }}><div>Customer's Signature (read &amp; accepted)</div><div>For BK Motors</div></div>
         </div>
       )}
     </>
