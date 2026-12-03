@@ -11,7 +11,8 @@ return [
         'https://bkmotors.in',
         'https://www.bkmotors.in',
         'https://erp.bkmotors.in',
-        'capacitor://localhost',
+        'capacitor://localhost',   // iOS app
+        'https://localhost',       // Android APK (Capacitor)
         'http://localhost',
         'http://localhost:5173',
         'http://localhost:3000',

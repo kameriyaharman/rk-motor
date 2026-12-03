@@ -1,0 +1,7 @@
+{
+  "appId": "in.bkmotors.erp",
+  "appName": "BK Motors ERP",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
