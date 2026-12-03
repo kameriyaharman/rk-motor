@@ -53,9 +53,10 @@ route('GET', 'settings', function () {
 
 route('PUT', 'settings', function () {
     require_admin();
-    $allowed = ['business_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'timings', 'map_embed', 'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate'];
+    $allowed = ['business_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'timings', 'map_embed', 'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate', 'invoice_next'];
     foreach (body() as $k => $v) {
         if (!in_array($k, $allowed, true)) continue;
+        if ($k === 'invoice_next' && (!ctype_digit((string) $v) || (int) $v < 1)) fail('Next invoice number must be a whole number');
         q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [$k, (string) $v]);
     }
     return ['ok' => true];
