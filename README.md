@@ -1,14 +1,14 @@
-# BK Motors — ERP, Website & Mobile App
+# BK Motors — ERP & Website
 
 Pre-owned bike & scooty showroom software for **BK Motors**, Chandpara Station Road, North 24 Parganas.
 
 | Folder | What | Tech |
 |---|---|---|
-| `api/` | One backend for everything — ERP, website forms, APK | Plain PHP 8 + MySQL (PDO), no Composer — runs on any cPanel shared hosting |
-| `erp/` | ERP web app (all tabs) — also packaged as the Android APK | React + Vite, Capacitor for the APK |
+| `api/` | One backend for everything — ERP and website forms | Plain PHP 8 + MySQL (PDO), no Composer — runs on any cPanel shared hosting |
+| `erp/` | ERP web app (all tabs), works on phone browsers too | React + Vite |
 | `website/` | Public website `bkmotors.in` | Next.js static export (plain HTML/JS on the server) |
 
-Deployment steps: **[DEPLOY.md](DEPLOY.md)**. GitHub Actions builds the upload bundle and the APK on every push to `main`.
+Deployment steps: **[DEPLOY.md](DEPLOY.md)**. GitHub Actions builds the upload bundle on every push to `main`; Railway deploys `main` automatically (see `Dockerfile`).
 
 ## How the tabs connect
 

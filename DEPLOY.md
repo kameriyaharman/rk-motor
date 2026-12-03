@@ -6,15 +6,13 @@ Everything runs on ordinary shared hosting: **PHP 8.0+ and MySQL / MariaDB**. No
 bkmotors.in            → public website        (public_html/)
 bkmotors.in/api        → PHP API               (public_html/api/)
 erp.bkmotors.in        → ERP web app           (subdomain folder, e.g. erp.bkmotors.in/)
-Android APK            → same ERP, talks to bkmotors.in/api
 ```
 
 ## 1. Get the built files
 
-On GitHub open **Actions → "Build APK + deploy bundle" → latest run** and download:
+On GitHub open **Actions → "Build deploy bundle" → latest run** and download:
 
 - `bkmotors-upload-bundle` → contains `public_html/` and `erp/`
-- `BK-Motors-ERP-apk` → `BK-Motors-ERP.apk`
 
 (If the domain is not `bkmotors.in`, first set a repository variable **API_URL**, e.g. `https://yourdomain.in/api`, in Settings → Secrets and variables → Actions → Variables, then re-run the workflow.)
 
@@ -30,7 +28,7 @@ On GitHub open **Actions → "Build APK + deploy bundle" → latest run** and do
 3. In `public_html/api/`: copy `config.sample.php` to **`config.php`** and fill in the database name, user and password from step 2. Keep `base_url` as `https://bkmotors.in/api`.
 4. Make sure `public_html/api/uploads/` is writable (permission **755**).
 5. cPanel → **MultiPHP Manager**: PHP **8.1 or newer** for the domain.
-6. Turn on **SSL** (cPanel → SSL/TLS Status → Run AutoSSL). The APK only talks to `https://`.
+6. Turn on **SSL** (cPanel → SSL/TLS Status → Run AutoSSL).
 
 ## 4. First login
 
@@ -41,14 +39,8 @@ Then in **Settings**:
 - Phone, WhatsApp, address, Google Maps embed link, "next invoice number".
 - Upload logos for finance partners, insurance partners and brands; upload gallery photos.
 
-Staff: **Staff & Salary → Register New Staff** and give a mobile login password. Staff log in on the APK with their **Staff ID** (e.g. `BKM/STF/101`) and can only mark today's attendance.
+Staff: **Staff & Salary → Register New Staff** and give a mobile login password. Staff log in on the ERP (phone browser) with their **Staff ID** (e.g. `BKM/STF/101`) and can only mark today's attendance.
 
-## 5. Install the APK
-
-Copy `BK-Motors-ERP.apk` to the phone → open it → allow "Install unknown apps" once. Admins see the full ERP; staff see only the attendance screen.
-
-> The workflow builds a *debug-signed* APK, fine for installing directly on the showroom's phones.
-> For the Play Store a release keystore is needed — ask the developer.
 
 ## Quick checks if something does not work
 

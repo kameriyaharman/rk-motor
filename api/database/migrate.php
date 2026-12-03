@@ -5,7 +5,15 @@ require __DIR__ . '/../lib/core.php';
 for ($i = 0; $i < 30; $i++) {
     try { db(); break; } catch (Throwable $e) { fwrite(STDERR, "waiting for database… {$e->getMessage()}\n"); sleep(2); }
 }
-if (val("SHOW TABLES LIKE 'users'")) { echo "database ready\n"; exit(0); }
-$sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/schema.sql'));
-foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $stmt) db()->exec($stmt);
-echo "schema imported\n";
+if (!val("SHOW TABLES LIKE 'users'")) {
+    $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/schema.sql'));
+    foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $stmt) db()->exec($stmt);
+    echo "schema imported\n";
+}
+// Optional first admin from env (BKM_ADMIN_USER / BKM_ADMIN_PASSWORD) — used only while no user exists.
+$u = getenv('BKM_ADMIN_USER'); $pw = getenv('BKM_ADMIN_PASSWORD');
+if ($u && $pw && strlen($pw) >= 8 && (int) val('SELECT COUNT(*) FROM users') === 0) {
+    insert('users', ['username' => $u, 'name' => getenv('BKM_ADMIN_NAME') ?: 'Admin', 'role' => 'admin', 'password_hash' => password_hash($pw, PASSWORD_DEFAULT)]);
+    echo "admin user created\n";
+}
+echo "database ready\n";

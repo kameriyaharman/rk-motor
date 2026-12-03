@@ -1,4 +1,4 @@
-// Tiny API client. Token lives in localStorage so the APK stays logged in.
+// Tiny API client. Token lives in localStorage so the user stays logged in.
 export const API_URL = (import.meta.env.VITE_API_URL || window.BKM_API_URL || '/api').replace(/\/$/, '');
 
 let token = localStorage.getItem('bkm_token');
