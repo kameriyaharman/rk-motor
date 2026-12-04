@@ -24,7 +24,7 @@ function profit_for(string $from, string $to, ?string $vehicleType = null, ?stri
         return (float) val("SELECT COALESCE(SUM($expr),0) FROM $table x LEFT JOIN sales s ON s.id = x.sale_id LEFT JOIN vehicles v ON v.id = s.vehicle_id
             WHERE ((x.sale_id IS NOT NULL AND s.sale_date BETWEEN ? AND ? $sf) $outside)", $params);
     };
-    $fin = $svc('finances', 'x.disbursement_amount - x.financed_amount');
+    $fin = $svc('finances', "CASE WHEN x.status = 'Completed' THEN x.disbursement_amount - x.financed_amount ELSE 0 END");
     $ins = $svc('insurances', 'x.billing_amount - x.agent_payment');
     $nt = $svc('name_transfers', 'x.billing_amount - x.agent_payment');
     $exp = (float) val("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE expense_type <> 'Dividend' AND expense_date BETWEEN ? AND ?", [$from, $to]);

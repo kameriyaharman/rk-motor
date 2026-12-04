@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Finance, Name Transfer and Insurance tabs.
  * Each row is either linked to a BK Motors sale (details auto from the sale by stock ID)
  * or an "Outside" vehicle typed in manually.
- *   Finance profit            = disbursement amount − financed amount
+ *   Finance profit            = disbursement amount − financed amount (only when status = Completed)
  *   Name transfer / insurance = billing amount − agent payment
  */
 
@@ -35,8 +35,9 @@ function svc_get(string $key, int $id): array {
 
 function svc_calc(string $key, array $r): array {
     $r['is_outside'] = (bool) $r['is_outside'];
+    // Finance profit counts only once the bank has disbursed; a pending file has no profit/loss yet.
     $r['profit'] = $key === 'finances'
-        ? round((float) $r['disbursement_amount'] - (float) $r['financed_amount'], 2)
+        ? ($r['status'] === 'Completed' ? round((float) $r['disbursement_amount'] - (float) $r['financed_amount'], 2) : 0)
         : round((float) $r['billing_amount'] - (float) $r['agent_payment'], 2);
     return $r;
 }
@@ -209,7 +210,7 @@ function svc_summary(string $key): array {
     $from = svc_from(svc_table($key));
     if ($key === 'finances') {
         $r = row("SELECT COUNT(*) month_count, COALESCE(SUM(x.financed_amount),0) month_financed,
-            COALESCE(SUM(x.disbursement_amount - x.financed_amount),0) month_profit $from WHERE $dt", [$f, $t]);
+            COALESCE(SUM(CASE WHEN x.status = 'Completed' THEN x.disbursement_amount - x.financed_amount ELSE 0 END),0) month_profit $from WHERE $dt", [$f, $t]);
         $r['pending'] = (float) val("SELECT COALESCE(SUM(financed_amount),0) FROM finances WHERE status = 'Pending'");
         return $r;
     }
