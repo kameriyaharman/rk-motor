@@ -31,3 +31,13 @@ export function inWords(amount) {
   if (n) parts.push(three(n));
   return parts.join(' ') + ' Rupees Only';
 }
+
+// BK Motors EMI method: (loan + processing % + flat body insurance) + flat yearly interest, ÷ months, rounded up.
+export function bkEmi(loan, months, e = {}) {
+  const proc = Number(e.processing ?? 6), ins = Number(e.insurance ?? 1800), rate = Number(e.rate ?? 14);
+  loan = Math.max(0, Math.round(Number(loan) || 0)); months = Number(months) || 0;
+  if (!loan || !months) return { emi: 0, total: 0, financed: 0, interest: 0, processing: 0, insurance: ins };
+  const processing = Math.round(loan * proc / 100), financed = loan + processing + ins;
+  const interest = Math.round(financed * rate / 100 * months / 12), total = financed + interest;
+  return { emi: Math.ceil(total / months), total, financed, interest, processing, insurance: ins };
+}

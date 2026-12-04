@@ -13,6 +13,10 @@ if (!val("SHOW TABLES LIKE 'users'")) {
 // Upgrades for databases created by older versions
 try { db()->exec("ALTER TABLE users MODIFY role ENUM('admin','staff','website') NOT NULL DEFAULT 'staff'"); } catch (Throwable $e) { fwrite(STDERR, $e->getMessage() . "\n"); }
 
+// BK Motors EMI method (processing % + flat body insurance + flat yearly interest)
+q("INSERT IGNORE INTO settings (k, v) VALUES ('emi_processing', '6'), ('emi_insurance', '1800')");
+q("UPDATE settings SET v = '14' WHERE k = 'emi_rate' AND v = '18'");
+
 // Optional first admin from env (BKM_ADMIN_USER / BKM_ADMIN_PASSWORD) — used only while no user exists.
 $u = getenv('BKM_ADMIN_USER'); $pw = getenv('BKM_ADMIN_PASSWORD');
 if ($u && $pw && strlen($pw) >= 8 && (int) val('SELECT COUNT(*) FROM users') === 0) {

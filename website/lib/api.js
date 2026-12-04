@@ -21,9 +21,17 @@ export const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-
 export const km = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('en-IN') + ' km');
 export const ownerTxt = (n) => (n ? ['', '1st', '2nd', '3rd', '4th'][n] || n + 'th' : '—') + ' owner';
 
-// Flat-rate style EMI used only as an indication; final rate is the lender's.
-export function emi(loan, months, ratePct) {
-  const r = (Number(ratePct) || 18) / 1200;
-  if (loan <= 0 || months <= 0) return 0;
-  return Math.round((loan * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+// BK Motors EMI method:
+//   amount financed = loan + processing fee (% of loan) + body insurance (flat)
+//   interest        = amount financed × yearly flat rate × years
+//   EMI             = (amount financed + interest) ÷ months   (rounded up)
+export function bkEmi(loan, months, s = {}) {
+  const proc = Number(s.emi_processing ?? 6), ins = Number(s.emi_insurance ?? 1800), rate = Number(s.emi_rate ?? 14);
+  loan = Math.max(0, Math.round(Number(loan) || 0));
+  if (!loan || !months) return { loan, processing: 0, insurance: 0, financed: 0, interest: 0, total: 0, emi: 0, proc, rate, years: months / 12 };
+  const processing = Math.round(loan * proc / 100);
+  const financed = loan + processing + ins;
+  const interest = Math.round(financed * rate / 100 * months / 12);
+  const total = financed + interest;
+  return { loan, processing, insurance: ins, financed, interest, total, emi: Math.ceil(total / months), proc, rate, years: months / 12 };
 }

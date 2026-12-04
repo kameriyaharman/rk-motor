@@ -4,12 +4,13 @@ import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
 import { Boxes, Modal, Err, useApp } from '../components/ui';
-import { inr, num, dmy, today, toNum } from '../format';
+import { inr, num, dmy, today, toNum, bkEmi } from '../format';
 
 const recv = (f) => toNum(f.vehicle_price) + toNum(f.nt_amount) + toNum(f.insurance_amount) + toNum(f.others) - toNum(f.discount);
 const isFin = (f) => f.finance_partner_id && f.finance_partner_id !== 'cash';
 
-function fields(modes, editing) {
+function fields(modes, editing, emiCfg) {
+  const sug = (f) => bkEmi(recv(f) - toNum(f.down_payment), f.tenure, emiCfg);
   return [
     { section: 'Vehicle — type stock ID, rest fills automatically', name: 'stock_code', label: 'Stock ID', type: editing ? 'text' : 'stock', readonly: editing, required: true },
     { name: 'invoice_no', label: 'Invoice no', type: 'number', placeholder: 'auto', hint: 'Leave empty for next number' },
@@ -36,8 +37,10 @@ function fields(modes, editing) {
     { section: 'Selling mode & payment', name: 'finance_partner_id', label: 'Selling mode', type: 'select', options: modes },
     { name: 'down_payment', label: 'Down payment', type: 'money', show: isFin },
     { name: 'financed', label: 'Financed amount = calculated', type: 'calc', show: isFin, value: (f) => recv(f) - toNum(f.down_payment) },
-    { name: 'emi', label: 'EMI', type: 'money', show: isFin },
     { name: 'tenure', label: 'Tenure (months)', type: 'number', show: isFin },
+    { name: 'emi_bk', label: 'EMI by BK method = calculated', type: 'calc', show: (f) => isFin(f) && toNum(f.tenure) > 0, value: (f) => sug(f).emi,
+      hint: (f) => { const r = sug(f); return `Loan + ${emiCfg?.processing ?? 6}% processing + ₹${emiCfg?.insurance ?? 1800} insurance = ${inr(r.financed)}; + ${emiCfg?.rate ?? 14}% yearly flat interest ${inr(r.interest)} = ${inr(r.total)}`; } },
+    { name: 'emi', label: 'EMI (as per lender)', type: 'money', show: isFin, hint: 'Leave empty to use the BK method EMI' },
     { name: 'loan_agreement_no', label: 'Loan agreement no', show: isFin },
     { name: 'recv_cash', label: 'Received in cash', type: 'money' },
     { name: 'recv_upi', label: 'Received in UPI', type: 'money' },
@@ -69,11 +72,12 @@ const fillVehicle = (v, f) => {
 const SALE_KEYS = ['sale_date', 'invoice_no', 'customer_name', 'address', 'phone', 'vehicle_price', 'nt_amount', 'insurance_amount', 'others', 'discount', 'odo_at_sale', 'down_payment', 'emi', 'tenure',
   'recv_cash', 'recv_upi', 'upi_account_id', 'recv_account', 'account_id', 'next_payment_date', 'loan_agreement_no', 'note', 'lead_id'];
 
-function prepare(f) {
+function prepare(f, emiCfg) {
   const b = Object.fromEntries(SALE_KEYS.filter((k) => k in f).map((k) => [k, f[k]]));
   b.stock_code = f.stock_code;
   b.finance_partner_id = isFin(f) ? f.finance_partner_id : null;
   if (!isFin(f)) { b.down_payment = 0; b.emi = null; b.tenure = null; b.loan_agreement_no = null; }
+  else if (!toNum(f.emi) && toNum(f.tenure) > 0) b.emi = bkEmi(recv(f) - toNum(f.down_payment), f.tenure, emiCfg).emi;
   if (!(toNum(f.recv_upi) > 0)) b.upi_account_id = null;
   if (!(toNum(f.recv_account) > 0)) b.account_id = null;
   b.handover = { rc: f.h_rc || null, insurance: !!f.h_insurance, tax: !!f.h_tax, puc: !!f.h_puc, key: !!f.h_key, invoice: !!f.h_invoice };
@@ -200,8 +204,8 @@ export default function Sales() {
         addLabel="Add New Sale" onAdd={() => setEdit({ sale_date: today(), finance_partner_id: 'cash', h_key: true, h_invoice: true })}
         onRowClick={(s) => setView(s.id)} noteTitle={(s) => s.stock_code}
         onNoteEdit={(s, note) => api(`sales/${s.id}`, { method: 'PUT', body: { note } })} />
-      {edit && <FormModal title={edit.id ? `Edit sale · ${edit.stock_code}` : 'Add new sale'} endpoint="sales" id={edit.id} fields={fields(modes, !!edit.id)} initial={edit}
-        onLookup={fillVehicle} prepare={prepare} onClose={() => setEdit(null)} onSaved={(s) => { r(); setView(s.id); }} saveLabel="Save sale" />}
+      {edit && <FormModal title={edit.id ? `Edit sale · ${edit.stock_code}` : 'Add new sale'} endpoint="sales" id={edit.id} fields={fields(modes, !!edit.id, meta.emi)} initial={edit}
+        onLookup={fillVehicle} prepare={(f) => prepare(f, meta.emi)} onClose={() => setEdit(null)} onSaved={(s) => { r(); setView(s.id); }} saveLabel="Save sale" />}
       {view && <SaleDetail id={view} onClose={() => setView(null)} onEdit={openEdit} onChanged={r} />}
     </>
   );

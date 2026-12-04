@@ -10,7 +10,7 @@ function require_web(): array {
 }
 
 const SITE_SETTING_KEYS = ['phone', 'whatsapp', 'whatsapp_link', 'email', 'address', 'timings', 'map_embed', 'map_link', 'facebook', 'youtube',
-    'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate'];
+    'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate', 'emi_processing', 'emi_insurance'];
 
 /** Saved content merged over defaults (so new sections added later still show). */
 function site_content(): array {

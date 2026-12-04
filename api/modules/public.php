@@ -36,7 +36,7 @@ function public_vehicle(array $v): array {
 
 route('GET', 'public/site', function () {
     $s = [];
-    foreach (rows("SELECT k, v FROM settings WHERE k IN ('business_name','tagline','phone','whatsapp','email','address','timings','map_embed','stat_delivered','stat_rc_days','offer_title','offer_text','emi_rate','whatsapp_link','facebook','youtube','map_link')") as $r) $s[$r['k']] = $r['v'];
+    foreach (rows("SELECT k, v FROM settings WHERE k IN ('business_name','tagline','phone','whatsapp','email','address','timings','map_embed','stat_delivered','stat_rc_days','offer_title','offer_text','emi_rate','emi_processing','emi_insurance','whatsapp_link','facebook','youtube','map_link')") as $r) $s[$r['k']] = $r['v'];
     $partners = ['finance' => [], 'insurance' => [], 'brand' => []];
     foreach (rows('SELECT kind, name, logo FROM partners ORDER BY sort_order, id') as $p) $partners[$p['kind']][] = ['name' => $p['name'], 'logo' => upload_url($p['logo'])];
     return [

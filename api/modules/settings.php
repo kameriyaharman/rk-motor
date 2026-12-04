@@ -8,6 +8,7 @@ route('GET', 'meta', function () {
         'accounts' => rows('SELECT id, name, type FROM accounts WHERE active = 1 ORDER BY sort_order, id'),
         'finance_partners' => rows('SELECT id, name FROM finance_partners WHERE active = 1 ORDER BY id'),
         'options' => OPTIONS,
+        'emi' => ['rate' => (float) setting('emi_rate', 14), 'processing' => (float) setting('emi_processing', 6), 'insurance' => (float) setting('emi_insurance', 1800)],
     ];
 });
 
@@ -53,7 +54,7 @@ route('GET', 'settings', function () {
 
 route('PUT', 'settings', function () {
     require_admin();
-    $allowed = ['business_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'timings', 'map_embed', 'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate', 'invoice_next', 'whatsapp_link', 'facebook', 'youtube', 'map_link'];
+    $allowed = ['business_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'timings', 'map_embed', 'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate', 'emi_processing', 'emi_insurance', 'invoice_next', 'whatsapp_link', 'facebook', 'youtube', 'map_link'];
     foreach (body() as $k => $v) {
         if (!in_array($k, $allowed, true)) continue;
         if ($k === 'invoice_next' && (!ctype_digit((string) $v) || (int) $v < 1)) fail('Next invoice number must be a whole number');

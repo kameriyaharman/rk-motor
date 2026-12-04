@@ -352,5 +352,7 @@ INSERT INTO settings (k, v) VALUES
  ('stat_rc_days','7'),
  ('offer_title','Exchange bonus this month'),
  ('offer_text','Exchange your old two-wheeler and get an extra bonus on its price.'),
- ('emi_rate','18'),
+ ('emi_rate','14'),
+ ('emi_processing','6'),
+ ('emi_insurance','1800'),
  ('invoice_next','200');
