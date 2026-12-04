@@ -19,16 +19,11 @@ export default function PrintSale() {
   const h = s.handover || {};
   const tick = (v) => (v ? '☑' : '☐');
   const paidNow = Number(s.recv_cash) + Number(s.recv_upi) + Number(s.recv_account);
-  const Head = ({ title }) => (
-    <>
-      <div className="ph-head">
-        <img src="./logo.png" alt="" style={{ width: 78, height: 78, borderRadius: 8, marginRight: 14 }} />
-        <div className="biz" style={{ flex: 1 }}><b>B.K. Motors</b><div style={{ fontSize: 13, marginTop: 4 }}>{b.address}<br />M. {b.phone}</div></div>
-        <div className="r" style={{ fontSize: 14 }}><b style={{ fontSize: 18 }}>{title}</b><br />Invoice No: <b>{s.invoice_no}</b><br />Date: <b>{dmy(s.sale_date)}</b></div>
-      </div>
-      <div style={{ textAlign: 'center', fontSize: 12, fontFamily: 'Arial', fontWeight: 700, marginBottom: 6 }}>Pre-owned Bike, Scooty &amp; Car Sell / Purchase / Exchange</div>
-    </>
-  );
+  const box = (v) => <span className="cb">{v ? '✓' : ''}</span>;
+  const L = ({ label, children, w }) => <div className="ln" style={w ? { flex: w } : undefined}><span className="lb">{label}</span><span className="dv">{children}</span></div>;
+  const phone = b.phone || '';
+  const totalPaid = paidNow + Number(s.collected_later || 0);
+  const odo = s.odo_at_sale ? `${num(s.odo_at_sale)} km` : s.km_run ? `${num(s.km_run)} km` : '';
   return (
     <>
       <div className="print-actions no-print">
@@ -41,84 +36,108 @@ export default function PrintSale() {
       </div>
 
       {['all', 'both', 'invoice'].includes(which) && (
-        <div className="print-page">
-          <Head title="RETAIL INVOICE" />
-          <div className="bar">Customer details</div>
-          <table><tbody>
-            <tr><td style={{ width: '25%' }}>Name</td><td>{s.customer_name}</td></tr>
-            <tr><td>Address</td><td>{s.address || ''}</td></tr>
-            <tr><td>Phone No.</td><td>{s.phone}</td></tr>
-          </tbody></table>
-          <div style={{ display: 'flex', gap: 14 }}>
-            <div style={{ flex: 1 }}>
-              <div className="bar">{tick(s.vehicle_type === 'Bike')} Bike &nbsp; {tick(s.vehicle_type === 'Scooty')} Scooty &nbsp; {tick(s.vehicle_type === 'Car')} Car — Purchase details</div>
-              <table><tbody>
-                <tr><td>Model</td><td>{s.make_model}</td></tr>
-                <tr><td>Reg. No.</td><td>{s.reg_number}</td></tr>
-                <tr><td>Colour</td><td>{s.colour}</td></tr>
-                <tr><td>Engine No.</td><td>{s.engine_no || ''}</td></tr>
-                <tr><td>Chassis No.</td><td>{s.chassis_no || ''}</td></tr>
-                <tr><td>ODO Meter</td><td>{s.odo_at_sale ? num(s.odo_at_sale) + ' km' : s.km_run ? num(s.km_run) + ' km' : ''}</td></tr>
-              </tbody></table>
+        <div className="print-page inv">
+          <div className="inv-frame">
+            <div className="inv-top">
+              <div className="inv-no">Invoice No. <b>{s.invoice_no}</b></div>
+              <div className="inv-om">Om Sri Ganeshay Namah</div>
             </div>
-            <div style={{ width: 290 }}>
-              <div className="bar">Amount details</div>
-              <table><tbody>
-                <tr><td>Vehicle price</td><td className="r">{inr(s.vehicle_price)}</td></tr>
-                <tr><td>Name transfer</td><td className="r">{inr(s.nt_amount)}</td></tr>
-                <tr><td>Insurance</td><td className="r">{inr(s.insurance_amount)}</td></tr>
-                <tr><td>Others</td><td className="r">{inr(s.others)}</td></tr>
-                <tr><td>Discount / round off</td><td className="r">{Number(s.discount) ? '− ' + inr(s.discount) : inr(0)}</td></tr>
-                <tr><td><b>Total</b></td><td className="r"><b>{inr(s.total_receivable)}</b></td></tr>
-              </tbody></table>
+            <div className="inv-head">
+              <div className="inv-name">
+                <div className="inv-title">B.K. Motors</div>
+                <div className="inv-addr">{b.address}</div>
+                <div className="inv-ph">M.- {phone}</div>
+              </div>
+              <img src="./logo.png" alt="" className="inv-logo" />
             </div>
+            <div className="inv-bar big">Pre-owned Bike, Scooty &amp; Car Sell/Purchase/Exchange</div>
+            <div className="inv-sub"><span>Retail Invoice</span></div>
+            <div className="inv-row"><span /><L label="Date:" w="0 0 220px">{dmy(s.sale_date)}</L></div>
+            <L label="Name">{s.customer_name}</L>
+            <L label="Address">{s.address || ''}</L>
+            <L label="Phone No.">{s.phone}</L>
+            <div className="inv-bar types">
+              <span>{box(s.vehicle_type === 'Bike')} Bike</span><span>{box(s.vehicle_type === 'Scooty')} Scooty</span><span>{box(s.vehicle_type === 'Car')} Car</span>
+              <span className="pd">Purchase Details</span>
+            </div>
+            <div className="inv-cols">
+              <div className="inv-left">
+                <L label="Model">{s.make_model}</L>
+                <L label="Reg. No.">{s.reg_number}</L>
+                <L label="Colour">{s.colour}</L>
+                <L label="Engine No.">{s.engine_no || ''}</L>
+                <L label="Chassis No.">{s.chassis_no || ''}</L>
+                <L label="ODO Meter">{odo}</L>
+              </div>
+              <div className="inv-amt">
+                <div className="amt-h">Amount Details</div>
+                <L label="Vehicle Price">{inr(s.vehicle_price)}</L>
+                <L label="Name Transfer">{Number(s.nt_amount) ? inr(s.nt_amount) : '—'}</L>
+                <L label="Insurance">{Number(s.insurance_amount) ? inr(s.insurance_amount) : '—'}</L>
+                <L label="Others">{Number(s.others) ? inr(s.others) : '—'}</L>
+                <L label="Discount/Round off">{Number(s.discount) ? '− ' + inr(s.discount) : '—'}</L>
+                <div className="amt-total"><span>Total</span><b>{inr(s.total_receivable)}</b></div>
+              </div>
+            </div>
+            <div className="inv-bar center">Payment Details</div>
+            <L label="Purchase Mode (Cash / Finance):">{s.is_finance ? `Finance — ${s.finance_partner}${s.loan_agreement_no ? ` (Loan agreement ${s.loan_agreement_no})` : ''}` : 'Cash'}</L>
+            <div className="inv-row">
+              <L label="Down Payment" w="1">{s.is_finance ? inr(s.down_payment) : '—'}</L>
+              <L label="EMI" w="1">{s.is_finance && s.emi ? `${inr(s.emi)} × ${s.tenure || '—'} Month` : '—'}</L>
+            </div>
+            <L label="Paid (Cash / UPI):">{`Cash ${inr(s.recv_cash)}  ·  UPI ${inr(s.recv_upi)}${Number(s.recv_account) ? `  ·  A/C ${inr(s.recv_account)}` : ''}${Number(s.collected_later) ? `  ·  Later ${inr(s.collected_later)}` : ''}  =  ${inr(totalPaid)}`}</L>
+            <div className="inv-row">
+              <L label="Due (if any)" w="1">{s.payment_due > 0 ? inr(s.payment_due) : 'Nil'}</L>
+              <L label="Due Payment Date" w="1">{s.payment_due > 0 ? dmy(s.next_payment_date) : '—'}</L>
+            </div>
+            <L label="Amount in Word:">{inWords(s.total_receivable)}</L>
+            <div className="sig inv-sig"><div>Customer&apos;s Signature</div><div>For BK Motors</div></div>
           </div>
-          <div className="bar">Payment details</div>
-          <table><tbody>
-            <tr><td style={{ width: '30%' }}>Purchase mode</td><td>{s.is_finance ? `Finance — ${s.finance_partner}` : 'Cash'}{s.loan_agreement_no ? ` · Loan agreement no. ${s.loan_agreement_no}` : ''}</td></tr>
-            {s.is_finance && <tr><td>Down payment</td><td>{inr(s.down_payment)} &nbsp; · &nbsp; EMI {inr(s.emi)} × {s.tenure || '—'} months &nbsp; · &nbsp; Financed {inr(s.financed_amount)}</td></tr>}
-            <tr><td>Paid</td><td>Cash {inr(s.recv_cash)} · UPI {inr(s.recv_upi)} · A/C {inr(s.recv_account)}{Number(s.collected_later) ? ` · Later ${inr(s.collected_later)}` : ''} = <b>{inr(paidNow + Number(s.collected_later))}</b></td></tr>
-            <tr><td>Due (if any)</td><td>{inr(Math.max(0, s.payment_due))}{s.payment_due > 0 && s.next_payment_date ? ` · Due payment date ${dmy(s.next_payment_date)}` : ''}</td></tr>
-            <tr><td>Amount in words</td><td>{inWords(s.total_receivable)}</td></tr>
-          </tbody></table>
-          <div className="sig"><div>Customer's Signature</div><div>For BK Motors</div></div>
         </div>
       )}
 
       {['all', 'both', 'delivery'].includes(which) && (
-        <div className={'print-page' + (which !== 'delivery' ? ' page-break' : '')}>
-          <Head title="DELIVERY NOTE" />
-          <div className="bar">Customer details</div>
-          <table><tbody>
-            <tr><td style={{ width: '30%' }}>Customer's name</td><td>{s.customer_name}</td></tr>
-            <tr><td>Address</td><td>{s.address || ''}</td></tr>
-            <tr><td>Phone number</td><td>{s.phone}</td></tr>
-          </tbody></table>
-          <div className="bar">Purchase information</div>
-          <table><tbody>
-            <tr><td style={{ width: '30%' }}>Purchase mode</td><td>{s.is_finance ? `Finance — ${s.finance_partner}` : 'Cash'}</td></tr>
-            <tr><td>Loan agreement no.</td><td>{s.loan_agreement_no || ''}</td></tr>
-          </tbody></table>
-          <div className="bar">Vehicle details</div>
-          <table><tbody>
-            <tr><td style={{ width: '30%' }}>Vehicle type</td><td>{tick(s.vehicle_type === 'Bike')} Bike &nbsp; {tick(s.vehicle_type === 'Scooty')} Scooty &nbsp; {tick(s.vehicle_type === 'Car')} Car</td></tr>
-            <tr><td>Registration no.</td><td>{s.reg_number}</td></tr>
-            <tr><td>Make &amp; model</td><td>{s.make_model}</td></tr>
-            <tr><td>Colour</td><td>{s.colour}</td></tr>
-            <tr><td>Registration date</td><td>{s.reg_date ? dmy(s.reg_date) : s.reg_year || ''}</td></tr>
-            <tr><td>Engine number</td><td>{s.engine_no || ''}</td></tr>
-            <tr><td>Chassis number</td><td>{s.chassis_no || ''}</td></tr>
-            <tr><td>Odometer reading (ODO)</td><td>{s.odo_at_sale ? num(s.odo_at_sale) + ' km' : ''}</td></tr>
-          </tbody></table>
-          <div className="bar">Declaration by buyer</div>
-          <p className="decl">I hereby confirm that I have taken delivery of the above-mentioned vehicle from BK Motors in good condition along with the related documents.</p>
-          <p className="decl">I declare that the vehicle has been inspected and accepted by me to my full satisfaction. I understand that from the date and time of delivery, I shall be solely responsible for any accident, traffic violations, legal issues, taxes, insurance, transfer of ownership, and any liabilities related to the vehicle.</p>
-          <div className="bar">Documents handed over</div>
-          <table><tbody><tr>
-            <td>RC: {tick(h.rc === 'OG')} OG {tick(h.rc === 'Copy')} Copy</td>
-            <td>{tick(h.insurance)} Insurance</td><td>{tick(h.tax)} Tax receipt</td><td>{tick(h.puc)} PUC certificate</td><td>{tick(h.key)} Key</td><td>{tick(h.invoice)} Invoice</td>
-          </tr></tbody></table>
-          <div className="sig"><div>Buyer's Signature</div><div>Seller's Signature (For BK Motors)</div></div>
+        <div className={'print-page dn' + (which !== 'delivery' ? ' page-break' : '')}>
+          <div className="dn-title">DELIVERY NOTE</div>
+          <div className="dn-head">
+            <div>
+              <div className="dn-name">BK MOTORS</div>
+              <div className="dn-addr">{b.address}</div>
+            </div>
+            <div className="dn-meta">
+              <L label="Date:">{dmy(s.sale_date)}</L>
+              <L label="Invoice No:">{s.invoice_no}</L>
+            </div>
+          </div>
+          <div className="dn-sec">👤 Customer Details</div>
+          <L label="Customer's Name :">{s.customer_name}</L>
+          <L label="Address :">{s.address || ''}</L>
+          <L label="Phone Number :">{s.phone}</L>
+          <div className="dn-sec">💰 Purchase Information</div>
+          <L label="Purchase Mode :">{s.is_finance ? `Finance — ${s.finance_partner}` : 'Cash'}</L>
+          <L label="Loan Agreement No :">{s.loan_agreement_no || ''}</L>
+          <div className="dn-sec">🏍 Vehicle Details</div>
+          <div className="ln"><span className="lb">Vehicle Type :</span><span className="dv plain">Bike ({s.vehicle_type === 'Bike' ? '✓' : ' '}) / Scooty ({s.vehicle_type === 'Scooty' ? '✓' : ' '}) / Car ({s.vehicle_type === 'Car' ? '✓' : ' '})</span></div>
+          <L label="Registration No :">{s.reg_number}</L>
+          <L label="Make & Model :">{s.make_model}</L>
+          <L label="Color :">{s.colour}</L>
+          <L label="Registration Date :">{s.reg_date ? dmy(s.reg_date) : s.reg_year || ''}</L>
+          <L label="Engine Number :">{s.engine_no || ''}</L>
+          <L label="Chassis Number :">{s.chassis_no || ''}</L>
+          <L label="Odometer Reading (ODO) :">{odo}</L>
+          <div className="dn-sec">📄 Declaration by Buyer</div>
+          <p className="decl indent">I hereby confirm that I have taken delivery of the above-mentioned vehicle from BK Motors in good condition along with the related documents.</p>
+          <p className="decl indent">I declare that the vehicle has been inspected and accepted by me to my full satisfaction. I understand that from the date and time of delivery, I shall be solely responsible for any accident, traffic violations, legal issues, taxes, insurance, transfer of ownership, and any liabilities related to the vehicle.</p>
+          <div className="dn-sec">📁 Documents Handed Over</div>
+          <div className="dn-docs">
+            <span>* RC : OG ({h.rc === 'OG' ? '✓' : ' '}) / Copy ({h.rc === 'Copy' ? '✓' : ' '})</span>
+            <span>* Tax Receipt ({h.tax ? '✓' : ' '})</span>
+            <span>* Key : ({h.key ? '✓' : ' '})</span>
+            <span>* Insurance ({h.insurance ? '✓' : ' '})</span>
+            <span>* PUC Certificate ({h.puc ? '✓' : ' '})</span>
+            <span>* Invoice ({h.invoice ? '✓' : ' '})</span>
+          </div>
+          <div className="sig dn-sig"><div>Buyer&apos;s Signature</div><div>Seller&apos;s Signature (For BK Motors)</div></div>
         </div>
       )}
 

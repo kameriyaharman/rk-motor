@@ -177,3 +177,46 @@ table.grid { border-collapse: separate; border-spacing: 0; width: max-content; m
 .brand-row img { width: 44px; height: 44px; border-radius: 8px; }
 .login-logo { width: 130px; height: 130px; border-radius: 16px; margin: 0 auto; display: block; }
 .print-page .ph-head { align-items: center; }
+
+/* ---------- paper-book layouts ---------- */
+.print-page .ln { display: flex; align-items: flex-end; gap: 6px; margin: 7px 0; font-size: 14px; }
+.print-page .ln .lb { white-space: nowrap; }
+.print-page .ln .dv { flex: 1; border-bottom: 1px dotted #333; min-height: 18px; padding: 0 4px; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #10318a; font-size: 14px; }
+.print-page .ln .dv.plain { border: 0; font-family: inherit; color: #111; }
+.print-page .inv-row { display: flex; gap: 18px; } .print-page .inv-row > span { flex: 1; }
+.print-page .cb { display: inline-flex; width: 18px; height: 16px; background: #fff; color: #111; border: 1px solid #fff; align-items: center; justify-content: center; font-size: 13px; margin-right: 4px; vertical-align: -2px; }
+.inv .inv-frame { border: 2px solid #333; padding: 10px 16px 14px; }
+.inv .inv-top { display: flex; justify-content: space-between; align-items: center; }
+.inv .inv-no { font-family: Arial, sans-serif; font-size: 13px; } .inv .inv-no b { font-size: 20px; margin-left: 8px; color: #333; }
+.inv .inv-om { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 17px; font-style: italic; margin-right: 22%; }
+.inv .inv-head { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 6px; }
+.inv .inv-name { flex: 1; text-align: center; }
+.inv .inv-title { font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 1px; color: #222; line-height: 1.05; text-shadow: 2px 2px 0 #bbb; }
+.inv .inv-addr { font-family: Arial, sans-serif; font-size: 15px; margin-top: 4px; }
+.inv .inv-ph { font-family: Arial, sans-serif; font-weight: 700; font-size: 16px; margin-top: 2px; }
+.inv .inv-logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.inv .inv-bar { background: #3a3a3f; color: #fff; font-family: Arial, sans-serif; font-weight: 700; padding: 5px 10px; margin: 8px -16px; font-size: 15px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.inv .inv-bar.big { text-align: center; font-size: 17px; letter-spacing: .3px; }
+.inv .inv-bar.center { text-align: center; }
+.inv .inv-bar.types { display: flex; gap: 26px; align-items: center; font-size: 17px; } .inv .inv-bar.types .pd { margin-left: auto; }
+.inv .inv-sub { text-align: center; } .inv .inv-sub span { font-family: Arial, sans-serif; font-weight: 700; font-size: 17px; border-bottom: 2px solid #333; color: #333; }
+.inv .inv-cols { display: flex; gap: 14px; }
+.inv .inv-left { flex: 1.2; }
+.inv .inv-amt { flex: 1; border: 1.5px solid #333; border-radius: 6px; padding: 0 10px 6px; }
+.inv .amt-h { text-align: center; font-family: Arial, sans-serif; font-weight: 700; text-decoration: underline; margin: 6px 0 2px; color: #333; }
+.inv .amt-total { display: flex; justify-content: space-between; border-top: 1.5px solid #333; margin: 8px -10px 0; padding: 6px 10px 0; font-size: 15px; }
+.inv .amt-total b { color: #10318a; }
+.inv .inv-sig, .dn .dn-sig { margin-top: 56px; }
+.dn { font-family: 'Times New Roman', serif; }
+.dn .dn-title { text-align: center; font-size: 34px; letter-spacing: 1px; margin-bottom: 4px; }
+.dn .dn-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.dn .dn-name { font-size: 36px; font-weight: 500; letter-spacing: .5px; }
+.dn .dn-addr { font-size: 14px; max-width: 360px; }
+.dn .dn-meta { width: 230px; }
+.dn .dn-sec { font-family: Arial, sans-serif; font-weight: 700; font-style: italic; font-size: 18px; margin: 12px 0 2px; }
+.dn .ln { padding-left: 32px; } .dn .ln .lb { min-width: 210px; }
+.dn .decl.indent { text-indent: 60px; font-size: 14px; margin: 6px 0; }
+.dn .dn-docs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 14px; padding-left: 32px; font-size: 14px; }
+@media print { .print-page.inv, .print-page.dn { padding: 8mm 10mm; } }
+.dn .dn-meta .ln { padding-left: 0; } .dn .dn-meta .ln .lb { min-width: 0; }
+.inv .inv-addr { font-size: 14px; }

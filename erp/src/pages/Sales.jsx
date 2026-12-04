@@ -139,6 +139,7 @@ function SaleDetail({ id, onClose, onEdit, onChanged }) {
 
 export default function Sales() {
   const { meta } = useApp();
+  const nav = useNavigate();
   const [edit, setEdit] = useState(null);
   const [view, setView] = useState(null);
   const [reload, setReload] = useState(0);
@@ -177,6 +178,7 @@ export default function Sales() {
     { key: 'next_payment_date', label: 'Next payment date', render: (s) => dmy(s.next_payment_date) },
     { key: 'total_costing', label: 'Total purchase costing', r: 1, render: (s) => inr(s.total_costing) },
     { key: 'profit', label: 'Vehicle sell profit', r: 1, render: (s) => <b className={s.profit < 0 ? 'neg' : 'pos'}>{inr(s.profit)}</b> },
+    { key: 'print', label: 'Print', render: (x) => <button className="btn small" title="Invoice & delivery note" onClick={(e) => { e.stopPropagation(); nav(`/print/${x.id}`); }}>🖨 Invoice</button>, excel: () => '' },
     { key: 'note', label: 'Note' },
   ];
   const openEdit = (s) => {
