@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
-import { Boxes, Pill } from '../components/ui';
+import { Boxes, Pill, useApp } from '../components/ui';
 import { inr, dmy, today, toNum } from '../format';
 
 const FIELDS = [
@@ -27,6 +27,8 @@ const FIELDS = [
 const fill = (v, f) => ({ ...f, stock_code: v.stock_code, purchase_date: dmy(v.purchase_date), vehicle_type: v.vehicle_type, make_model: v.make_model, colour: v.colour, reg_number: v.reg_number });
 
 export default function Repair() {
+  const { meta } = useApp();
+  const paidFrom = [{ value: 'Cash', label: 'Cash' }, ...meta.accounts.filter((a) => a.type === 'bank').map((a) => ({ value: a.id, label: a.name }))];
   const [edit, setEdit] = useState(null);
   const [reload, setReload] = useState(0);
   const cols = [
@@ -50,7 +52,7 @@ export default function Repair() {
   return (
     <>
       <ListPage endpoint="repairs" columns={cols} reload={reload} exportName="repairs" searchPlaceholder="Search stock ID, reg no, garage…"
-        filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'status', label: 'Status', options: 'repair_status' }]}
+        filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'status', label: 'Status', options: 'repair_status' }, { key: 'paid_from', label: 'Paid from', options: paidFrom }]}
         boxes={(s) => <Boxes items={[
           { icon: '🔧', label: 'This month total repair expense', value: inr(s.month_expense) },
           { icon: '🏍', label: 'Vehicles in repair', value: s.in_repair ?? 0 },

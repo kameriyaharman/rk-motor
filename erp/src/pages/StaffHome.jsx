@@ -3,7 +3,7 @@ import { api } from '../api';
 import { Err, useApp } from '../components/ui';
 
 // What a staff member sees after logging in on the mobile app: today's attendance only.
-export default function StaffHome() {
+export default function StaffHome({ embedded }) {
   const { user, logout } = useApp();
   const [d, setD] = useState(null);
   const [half, setHalf] = useState(false);
@@ -19,7 +19,7 @@ export default function StaffHome() {
   const s = d?.summary || {};
   return (
     <div className="staff-app">
-      <div className="brand" style={{ border: 0, padding: '6px 0 14px', textAlign: 'center' }}><img src="./logo.png" alt="BK Motors" className="login-logo" /></div>
+      {!embedded && <div className="brand" style={{ border: 0, padding: '6px 0 14px', textAlign: 'center' }}><img src="./logo.png" alt="BK Motors" className="login-logo" /></div>}
       <div className="card">
         <div className="muted" style={{ fontSize: 12 }}>Staff · {d?.staff?.staff_code} · {d?.staff?.name || user.name}</div>
         <div style={{ textAlign: 'center', marginTop: 10 }} className="muted">Today</div>
@@ -40,7 +40,7 @@ export default function StaffHome() {
           <span className="att-P">P {s.P ?? 0}</span><span className="att-A">A {s.A ?? 0}</span><span className="att-WO">WO {s.WO ?? 0}</span><span className="att-HD">H/D {s.HD ?? 0}</span>
         </div>
       </div>
-      <button className="btn ghost" style={{ width: '100%', marginTop: 14 }} onClick={logout}>Log out</button>
+      {!embedded && <button className="btn ghost" style={{ width: '100%', marginTop: 14 }} onClick={logout}>Log out</button>}
     </div>
   );
 }

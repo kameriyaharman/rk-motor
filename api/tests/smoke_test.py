@@ -85,7 +85,7 @@ s = call('POST', 'sales', {'stock_code': 'BKM/26/01', 'sale_date': '2026-11-13',
                           'finance_partner_id': fp['IDFC First'], 'down_payment': 22000, 'emi': 2170, 'tenure': 24,
                           'recv_cash': 10000, 'recv_upi': 4000, 'upi_account_id': bandhan, 'next_payment_date': '2026-12-05',
                           'lead_id': leads['rows'][0]['id'], 'handover': {'rc': 'Copy', 'insurance': True, 'key': True}})
-check('invoice no starts at 200', s['invoice_no'], 200)
+check('invoice no SI/YY/001', s['invoice_no'], 'SI/' + __import__('datetime').date.today().strftime('%y') + '/001')
 check('total receivable', s['total_receivable'], 64000)
 check('financed', s['financed_amount'], 42000)
 check('payment due', s['payment_due'], 8000)
@@ -144,7 +144,20 @@ check('paid amount defaults to final', sal['paid_amount'], 13209)
 print('Staff login can only mark own attendance')
 admin_token = TOKEN
 TOKEN = call('POST', 'auth/login', {'username': 'BKM/STF/101', 'password': 'staff123'})['token']
-call('GET', 'sales', expect=403)
+sl = call('GET', 'sales')
+check('staff sees sales without profit', 'profit' in sl['rows'][0] or 'total_costing' in sl['rows'][0], False)
+ntl = call('GET', 'name-transfers')
+check('staff NT without profit', 'profit' in ntl['rows'][0] or 'month_profit' in ntl['summary'], False)
+stk = call('GET', 'vehicles?view=stock')
+check('staff stock without costing', 'total_costing' in stk['rows'][0], False)
+call('GET', 'vehicles', expect=403)
+call('GET', 'finances', expect=403)
+call('GET', 'report', expect=403)
+call('GET', 'reports/balance-sheet', expect=403)
+call('PUT', f"sales/{sl['rows'][0]['id']}", {'note': 'x'}, expect=403)
+call('POST', 'name-transfers', {}, expect=403)
+call('GET', 'expenses'); call('GET', 'leads'); call('GET', 'repairs')
+check('suggest works for staff', len(call('GET', 'vehicles/suggest?q=BKM')) > 0, True)
 call('POST', 'attendance/mark', {'action': 'in'})
 call('POST', 'attendance/mark', {'action': 'in'}, expect=400)
 call('POST', 'attendance/mark', {'action': 'out'})
@@ -161,6 +174,34 @@ check('idfc balance', bal['IDFC First Bank'], -30000 - 13209)
 check('pnb balance', bal['PNB Bank'], 50000)
 auto = [l for l in led['rows'] if l['source'] != 'manual'][0]
 call('DELETE', f"ledger/{auto['id']}", expect=400)
+
+print('Purchase due & challan payments')
+pv = call('GET', 'vehicles?per_page=50')['rows']
+v0 = next(v for v in pv if v['purchase_due'] > 0 or True)
+call('PUT', f"vehicles/{v0['id']}", {'unpaid_challan': 1500, 'paid_cash': 0, 'paid_account': 0})
+v0 = call('GET', f"vehicles/{v0['id']}/payments")
+due0 = v0['purchase_due']
+call('POST', f"vehicles/{v0['id']}/payments", {'kind': 'challan', 'amount': 2000, 'account_id': cash}, expect=400)
+r1 = call('POST', f"vehicles/{v0['id']}/payments", {'kind': 'challan', 'amount': 1500, 'account_id': cash, 'pay_date': '2026-11-20'})
+check('challan cleared', r1['challan_due'], 0)
+r2 = call('POST', f"vehicles/{v0['id']}/payments", {'kind': 'due', 'amount': 1000, 'account_id': cash, 'pay_date': '2026-11-20'})
+check('due reduced', r2['purchase_due'], due0 - 1000)
+check('filter due', any(x['id'] == v0['id'] for x in call('GET', 'vehicles?payment=Due&per_page=50')['rows']), due0 - 1000 > 0)
+pays = call('GET', f"vehicles/{v0['id']}/payments")['payments']
+for pp in pays: call('DELETE', f"vehicles/{v0['id']}/payments/{pp['id']}")
+call('PUT', f"vehicles/{v0['id']}", {'unpaid_challan': 0})
+call('POST', 'vehicles', {'purchase_date': '2099-01-01', 'vehicle_type': 'Bike', 'make_model': 'X'}, expect=400)
+
+print('Book reports')
+for rt in ['sales', 'purchases', 'vehicle-profit', 'daybook', 'cashflow', 'pnl']:
+    call('GET', f'reports/{rt}?from=2026-11-01&to=2026-11-30')
+vp = call('GET', 'reports/vehicle-profit?from=2026-11-01&to=2026-11-30')
+check('vehicle-wise sale profit = monthly', vp['totals']['sale_profit'], 15200)
+pnl = call('GET', 'reports/pnl?from=2026-11-01&to=2026-11-30')
+check('P&L net = report net', pnl['net_profit'], 15200 + 3200 + 570 + 1800 - 9200 - 13209)
+bs = call('GET', 'reports/balance-sheet')
+check('balance sheet balances', round(bs['total_assets'], 2), round(bs['total_liabilities'], 2))
+call('GET', 'reports/party?q=Rakesh')
 
 print('Report & dashboard (Nov 2026)')
 rep = call('GET', 'report?from=2026-11-01&to=2026-11-30')

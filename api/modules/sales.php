@@ -47,7 +47,7 @@ function sale_by_id(int $id): array {
 function sale_fields(array $b, bool $creating): array {
     $d = [];
     $map = [
-        'sale_date' => fn($x) => date_or_null($x) ?? today(),
+        'sale_date' => fn($x) => (($d = date_or_null($x) ?? today()) > today()) ? fail('Sale date cannot be in the future') : $d,
         'customer_name' => fn($x) => str_or_null($x) ?? fail('Sold to (customer name) is required'),
         'address' => 'str_or_null',
         'phone' => fn($x) => phone10($x),
@@ -67,7 +67,7 @@ function sale_fields(array $b, bool $creating): array {
         'loan_agreement_no' => 'str_or_null',
         'handover' => fn($x) => is_array($x) ? json_encode(array_intersect_key($x, array_flip(['rc', 'insurance', 'tax', 'puc', 'key', 'invoice']))) : null,
         'lead_id' => 'int_or_null',
-        'invoice_no' => fn($x) => ($x === null || $x === '') ? null : (int) $x,
+        'invoice_no' => fn($x) => ($x = str_or_null($x)) ? strtoupper($x) : null,
         'note' => 'str_or_null',
     ];
     foreach ($map as $k => $fn) {
@@ -124,8 +124,20 @@ function sale_sync_ledger(array $s): void {
     ]);
 }
 
+const SALE_HIDDEN = ['profit', 'total_costing'];
+
+/** Next retail invoice number for the sale date's year: SI/26/001, SI/26/002 … (restarts every year). */
+function next_invoice_no(string $saleDate): string {
+    $prefix = 'SI/' . substr($saleDate, 2, 2) . '/';
+    $max = (int) val("SELECT COALESCE(MAX(CAST(SUBSTRING(invoice_no, ?) AS UNSIGNED)),0) FROM sales WHERE invoice_no LIKE ?", [strlen($prefix) + 1, $prefix . '%']);
+    // Settings → "Next invoice number" (e.g. SI/26/001) can move the series forward for that year.
+    $start = 1;
+    if (preg_match('#^(.+/)(\d+)$#', strtoupper((string) setting('invoice_next', '')), $m) && $m[1] === $prefix) $start = (int) $m[2];
+    return $prefix . str_pad((string) max($start, $max + 1), 3, '0', STR_PAD_LEFT);
+}
+
 route('GET', 'sales', function () {
-    require_admin();
+    require_staff();
     $p = [];
     $w = 'FROM sales s JOIN vehicles v ON v.id = s.vehicle_id LEFT JOIN finance_partners fp ON fp.id = s.finance_partner_id WHERE 1';
     $w .= date_range('s.sale_date', $p);
@@ -136,9 +148,9 @@ route('GET', 'sales', function () {
     $ps = qs('payment_status');
     if ($ps === 'Due') $w .= ' AND ' . SALE_DUE_SQL . ' > 0';
     elseif ($ps === 'Clear') $w .= ' AND ' . SALE_DUE_SQL . ' <= 0';
-    $w .= search_filter(['v.stock_code', 's.customer_name', 's.phone', 'v.reg_number', 'v.make_model', 'CAST(s.invoice_no AS CHAR)'], $p);
+    $w .= search_filter(['v.stock_code', 's.customer_name', 's.phone', 'v.reg_number', 'v.make_model', 's.invoice_no'], $p);
     $res = paged(SALE_SELECT, $w, $p, 's.sale_date DESC, s.id DESC');
-    $res['rows'] = array_map('sale_calc', $res['rows']);
+    $res['rows'] = array_map(fn($r) => strip_for_staff(sale_calc($r), SALE_HIDDEN), $res['rows']);
     [$f, $t] = month_bounds();
     $res['summary'] = row('SELECT COUNT(*) month_total, SUM(finance_partner_id IS NULL) month_cash, SUM(finance_partner_id IS NOT NULL) month_finance FROM sales WHERE sale_date BETWEEN ? AND ?', [$f, $t]);
     $res['summary']['to_collect'] = (float) val('SELECT COALESCE(SUM(d),0) FROM (SELECT ' . SALE_DUE_SQL . ' d FROM sales s) x WHERE d > 0');
@@ -146,42 +158,41 @@ route('GET', 'sales', function () {
 });
 
 route('GET', 'sales/{id}', function ($a) {
-    require_admin();
-    $s = sale_by_id((int) $a['id']);
+    require_staff();
+    $s = strip_for_staff(sale_by_id((int) $a['id']), SALE_HIDDEN);
     $s['payments'] = rows('SELECT sp.*, a.name account_name FROM sale_payments sp JOIN accounts a ON a.id = sp.account_id WHERE sp.sale_id = ? ORDER BY sp.pay_date', [$s['id']]);
     return $s;
 });
 
 // Data for printing the Retail Invoice + Delivery Note
 route('GET', 'sales/{id}/print', function ($a) {
-    require_admin();
-    $s = sale_by_id((int) $a['id']);
+    require_staff();
+    $s = strip_for_staff(sale_by_id((int) $a['id']), SALE_HIDDEN);
     $biz = [];
     foreach (rows("SELECT k, v FROM settings WHERE k IN ('business_name','tagline','phone','email','address')") as $r) $biz[$r['k']] = $r['v'];
     return ['sale' => $s, 'business' => $biz];
 });
 
 route('POST', 'sales', function () {
-    require_admin();
+    require_staff();
     $b = body();
     $v = vehicle_by_code((string) ($b['stock_code'] ?? ''));
     if ($v['sale_id']) fail("{$v['stock_code']} is already sold");
     $d = sale_fields($b, true);
     $d['vehicle_id'] = $v['id'];
-    if (!isset($d['invoice_no'])) {
-        $next = (int) setting('invoice_next', 1);
-        $maxUsed = (int) val('SELECT COALESCE(MAX(invoice_no),0) FROM sales');
-        $d['invoice_no'] = max($next, $maxUsed + 1);
-    }
+    if (!isset($d['invoice_no'])) $d['invoice_no'] = next_invoice_no($d['sale_date'] ?? date('Y-m-d'));
+    if (val('SELECT id FROM sales WHERE invoice_no = ?', [$d['invoice_no']])) fail("Invoice number {$d['invoice_no']} is already used");
     $id = insert('sales', $d);
-    q("INSERT INTO settings (k, v) VALUES ('invoice_next', ?) ON DUPLICATE KEY UPDATE v = GREATEST(CAST(v AS UNSIGNED), VALUES(v))", [(string) ($d['invoice_no'] + 1)]);
+    if (preg_match('#^(.+/)(\d+)$#', $d['invoice_no'], $m)) {
+        q("INSERT INTO settings (k, v) VALUES ('invoice_next', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [$m[1] . str_pad((string) ((int) $m[2] + 1), 3, '0', STR_PAD_LEFT)]);
+    }
     $s = sale_by_id($id);
     sale_validate($s);
     update('vehicles', $v['id'], ['status' => 'Sold']);
     if (!empty($d['lead_id'])) q("UPDATE leads SET status = 'Sold', vehicle_id = ? WHERE id = ?", [$v['id'], $d['lead_id']]);
     sale_sync_children($s);
     sale_sync_ledger($s);
-    return $s;
+    return strip_for_staff($s, SALE_HIDDEN);
 });
 
 route('PUT', 'sales/{id}', function ($a) {
@@ -215,7 +226,7 @@ route('DELETE', 'sales/{id}', function ($a) {
 
 // Balance collected later
 route('POST', 'sales/{id}/payments', function ($a) {
-    require_admin();
+    require_staff();
     $s = sale_by_id((int) $a['id']);
     $b = body();
     $amt = num($b['amount'] ?? 0);

@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS repairs (
 CREATE TABLE IF NOT EXISTS sales (
   id INT AUTO_INCREMENT PRIMARY KEY,
   vehicle_id INT NOT NULL UNIQUE,
-  invoice_no INT NOT NULL UNIQUE,
+  invoice_no VARCHAR(20) NOT NULL UNIQUE,
   sale_date DATE NOT NULL,
   customer_name VARCHAR(120) NOT NULL,
   address VARCHAR(200) NULL,
@@ -173,6 +173,18 @@ CREATE TABLE IF NOT EXISTS sale_payments (
   account_id INT NOT NULL,
   note VARCHAR(255) NULL,
   INDEX (sale_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Purchase-side payments made later: balance to the seller ('due') or paying off the vehicle's unpaid challan ('challan').
+CREATE TABLE IF NOT EXISTS purchase_payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  vehicle_id INT NOT NULL,
+  kind ENUM('due','challan') NOT NULL DEFAULT 'due',
+  pay_date DATE NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  account_id INT NOT NULL,
+  note VARCHAR(255) NULL,
+  INDEX (vehicle_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Shared vehicle snapshot columns for Outside entries in Finance / NT / Insurance.
@@ -355,4 +367,4 @@ INSERT INTO settings (k, v) VALUES
  ('emi_rate','14'),
  ('emi_processing','6'),
  ('emi_insurance','1800'),
- ('invoice_next','200');
+ ('invoice_next','SI/26/001');

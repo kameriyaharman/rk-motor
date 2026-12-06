@@ -2,6 +2,7 @@
 // CLI: creates the tables on first start (Docker / Railway). Safe to run on every boot.
 declare(strict_types=1);
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/ledger.php';
 for ($i = 0; $i < 30; $i++) {
     try { db(); break; } catch (Throwable $e) { fwrite(STDERR, "waiting for database… {$e->getMessage()}\n"); sleep(2); }
 }
@@ -16,6 +17,30 @@ try { db()->exec("ALTER TABLE users MODIFY role ENUM('admin','staff','website') 
 // BK Motors EMI method (processing % + flat body insurance + flat yearly interest)
 q("INSERT IGNORE INTO settings (k, v) VALUES ('emi_processing', '6'), ('emi_insurance', '1800')");
 q("UPDATE settings SET v = '14' WHERE k = 'emi_rate' AND v = '18'");
+
+// v3: purchase due / challan payments, SI/YY/NNN invoice numbers, new name-transfer statuses
+db()->exec("CREATE TABLE IF NOT EXISTS purchase_payments (id INT AUTO_INCREMENT PRIMARY KEY, vehicle_id INT NOT NULL,
+  kind ENUM('due','challan') NOT NULL DEFAULT 'due', pay_date DATE NOT NULL, amount DECIMAL(12,2) NOT NULL, account_id INT NOT NULL,
+  note VARCHAR(255) NULL, INDEX (vehicle_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+if (val("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sales' AND COLUMN_NAME = 'invoice_no'") === 'int') {
+    db()->exec('ALTER TABLE sales MODIFY invoice_no VARCHAR(20) NOT NULL');
+    $n = [];
+    foreach (rows('SELECT id, sale_date FROM sales ORDER BY sale_date, id') as $s) {
+        $yy = substr($s['sale_date'], 2, 2); $n[$yy] = ($n[$yy] ?? 0) + 1;
+        update('sales', (int) $s['id'], ['invoice_no' => "SI/$yy/" . str_pad((string) $n[$yy], 3, '0', STR_PAD_LEFT)]);
+    }
+    q("UPDATE settings SET v = ? WHERE k = 'invoice_next'", ['SI/' . date('y') . '/' . str_pad((string) (($n[date('y')] ?? 0) + 1), 3, '0', STR_PAD_LEFT)]);
+    echo "invoice numbers converted to SI/YY/NNN\n";
+}
+q("UPDATE name_transfers SET to_status = 'Payment due' WHERE to_status = 'TO payment due'");
+
+// One-time "fresh start" requested by the owner: set BKM_RESET_DATA to a new value to wipe entries once.
+$reset = getenv('BKM_RESET_DATA');
+if ($reset && setting('last_reset_token', '') !== $reset) {
+    reset_entry_data();
+    q("INSERT INTO settings (k, v) VALUES ('last_reset_token', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [$reset]);
+    echo "entry data cleared (fresh start)\n";
+}
 
 // Optional first admin from env (BKM_ADMIN_USER / BKM_ADMIN_PASSWORD) — used only while no user exists.
 $u = getenv('BKM_ADMIN_USER'); $pw = getenv('BKM_ADMIN_PASSWORD');

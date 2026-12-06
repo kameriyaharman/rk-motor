@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
-import { Boxes, Pill } from '../components/ui';
+import { Boxes, Pill, useApp } from '../components/ui';
 import { inr, dmy, today, toNum } from '../format';
 
 // Shared vehicle block: BK Motors stock (auto from sale) or Outside vehicle (manual).
@@ -77,14 +77,17 @@ function ModeSwitch({ form, setForm, disabled }) {
 }
 
 function ServicePage({ endpoint, kind, customerLabel, title, fields, keys, cols, filters, boxes, exportName, addLabel }) {
+  const { user } = useApp();
+  const admin = user.role === 'admin'; // staff: view only, no profit
   const [edit, setEdit] = useState(null);
   const [reload, setReload] = useState(0);
   const open = (r) => setEdit({ ...r, outside: r.is_outside, _orig_stock: r.stock_code, sale_date: dmy(r.sale_date) });
   return (
     <>
-      <ListPage endpoint={endpoint} columns={[...VEH_COLS(customerLabel), ...cols]} reload={reload} exportName={exportName} filters={filters} boxes={boxes}
-        searchPlaceholder="Search stock ID, customer, reg no…" addLabel={addLabel} onAdd={() => setEdit({ outside: false })} onRowClick={open}
-        noteTitle={(r) => r.stock_code} onNoteEdit={(r, note) => api(`${endpoint}/${r.id}`, { method: 'PUT', body: { note } })} />
+      <ListPage endpoint={endpoint} columns={[...VEH_COLS(customerLabel), ...cols].filter((c) => admin || c.key !== 'profit')} reload={reload} exportName={exportName} filters={filters}
+        boxes={boxes}
+        searchPlaceholder="Search stock ID, customer, reg no…" addLabel={addLabel} onAdd={admin ? () => setEdit({ outside: false }) : undefined} onRowClick={admin ? open : undefined}
+        noteTitle={(r) => r.stock_code} onNoteEdit={admin ? (r, note) => api(`${endpoint}/${r.id}`, { method: 'PUT', body: { note } }) : undefined} />
       {edit && <FormModal title={(edit.id ? 'Edit ' : 'Add new ') + title} endpoint={endpoint} id={edit.id} initial={edit}
         fields={[...VEHICLE_FIELDS(customerLabel), ...fields]} onLookup={lookupFill(kind)}
         top={(f, setF) => <ModeSwitch form={f} setForm={setF} disabled={!!edit.id && !edit.is_outside} />}
@@ -160,7 +163,7 @@ export function NameTransfer() {
     filters={[{ key: 'to_status', label: 'TO status', options: 'nt_status' }, { key: 'payment_status', label: 'Payment status', options: 'nt_payment_status' }]}
     boxes={(s) => <Boxes items={[
       { icon: '🔁', label: 'This month name transfer', value: s.month_count ?? 0 },
-      { icon: '📈', label: 'This month name transfer profit', value: inr(s.month_profit) },
+      s.month_profit !== undefined && { icon: '📈', label: 'This month name transfer profit', value: inr(s.month_profit) },
       { icon: '⏳', label: 'Total name transfer pending', value: s.pending ?? 0, sub: 'all entries, not only this month' },
     ]} />} />;
 }

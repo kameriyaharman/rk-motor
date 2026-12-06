@@ -133,7 +133,7 @@ export default function PrintSale() {
             <span>* RC : OG ({h.rc === 'OG' ? '✓' : ' '}) / Copy ({h.rc === 'Copy' ? '✓' : ' '})</span>
             <span>* Tax Receipt ({h.tax ? '✓' : ' '})</span>
             <span>* Key : ({h.key ? '✓' : ' '})</span>
-            <span>* Insurance ({h.insurance ? '✓' : ' '})</span>
+            <span>* Insurance policy bond ({h.insurance ? '✓' : ' '})</span>
             <span>* PUC Certificate ({h.puc ? '✓' : ' '})</span>
             <span>* Invoice ({h.invoice ? '✓' : ' '})</span>
           </div>

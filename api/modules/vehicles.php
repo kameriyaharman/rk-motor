@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 const VEHICLE_SELECT = "SELECT v.*, a.name AS account_name,
     (SELECT COALESCE(SUM(r.expenses),0) FROM repairs r WHERE r.vehicle_id = v.id AND r.status = 'Paid') AS repair_cost,
+    (SELECT COALESCE(SUM(pp.amount),0) FROM purchase_payments pp WHERE pp.vehicle_id = v.id AND pp.kind = 'due') AS paid_later,
+    (SELECT COALESCE(SUM(pp.amount),0) FROM purchase_payments pp WHERE pp.vehicle_id = v.id AND pp.kind = 'challan') AS challan_paid,
     (SELECT s.id FROM sales s WHERE s.vehicle_id = v.id) AS sale_id";
 
 /** Adds computed costing columns. Total purchase costing = price + brokerage + transport + repair (paid) + other. Challan excluded. */
@@ -13,7 +15,10 @@ function vehicle_calc(array $v): array {
     $v['repair_cost'] = (float) $v['repair_cost'];
     $v['total_costing'] = round($base + $v['repair_cost'], 2);
     // Repairs are paid in the Repair tab, so purchase due only covers the purchase itself.
-    $v['purchase_due'] = round($base - (float) $v['paid_cash'] - (float) $v['paid_account'], 2);
+    $v['paid_later'] = (float) $v['paid_later'];
+    $v['challan_paid'] = (float) $v['challan_paid'];
+    $v['purchase_due'] = round($base - (float) $v['paid_cash'] - (float) $v['paid_account'] - $v['paid_later'], 2);
+    $v['challan_due'] = round((float) $v['unpaid_challan'] - $v['challan_paid'], 2);
     $v['photos'] = $v['photos'] ? (json_decode($v['photos'], true) ?: []) : [];
     $v['photo_urls'] = array_map('upload_url', $v['photos']);
     return $v;
@@ -44,7 +49,7 @@ function vehicle_fields(array $b, bool $creating): array {
     $o = OPTIONS;
     $d = [];
     $map = [
-        'purchase_date' => fn($x) => date_or_null($x) ?? fail('Purchase date is required'),
+        'purchase_date' => fn($x) => (($d = date_or_null($x)) ?? fail('Purchase date is required')) > date('Y-m-d') ? fail('Purchase date cannot be in the future') : $d,
         'vehicle_type' => fn($x) => one_of($x, $o['vehicle_type'], 'Vehicle type', false),
         'brand' => 'str_or_null',
         'make_model' => fn($x) => str_or_null($x) ?? fail('Make & model is required'),
@@ -88,16 +93,27 @@ function guess_brand(string $model): ?string {
     return null;
 }
 
+const VEHICLE_HIDDEN = ['vehicle_price', 'brokerage', 'transport', 'other_expenses', 'repair_cost', 'total_costing', 'paid_cash', 'paid_account',
+    'account_id', 'account_name', 'purchase_due', 'seller_name', 'seller_phone', 'unpaid_challan', 'challan_paid', 'challan_due', 'paid_later'];
+
 route('GET', 'vehicles', function () {
-    require_admin();
+    require_staff();
+    if (!is_admin() && qs('view') !== 'stock') fail('Admin only', 403);
     $p = [];
     $w = 'FROM vehicles v LEFT JOIN accounts a ON a.id = v.account_id WHERE 1';
     $w .= date_range('v.purchase_date', $p);
     $w .= eq_filter('vehicle_type', 'v.vehicle_type', $p);
     $w .= eq_filter('status', 'v.status', $p);
+    $PAID_LATER = "(SELECT COALESCE(SUM(pp.amount),0) FROM purchase_payments pp WHERE pp.vehicle_id = v.id AND pp.kind = 'due')";
+    $CH_PAID = "(SELECT COALESCE(SUM(pp.amount),0) FROM purchase_payments pp WHERE pp.vehicle_id = v.id AND pp.kind = 'challan')";
+    $DUE = "(v.vehicle_price + v.brokerage + v.transport + v.other_expenses - v.paid_cash - v.paid_account - $PAID_LATER)";
+    $fp = qs('payment');
+    if ($fp === 'Due') $w .= " AND $DUE > 0"; elseif ($fp === 'Paid') $w .= " AND $DUE <= 0";
+    $fc = qs('challan');
+    if ($fc === 'Unpaid challan') $w .= " AND v.unpaid_challan - $CH_PAID > 0"; elseif ($fc === 'No challan due') $w .= " AND v.unpaid_challan - $CH_PAID <= 0";
     $w .= search_filter(['v.stock_code', 'v.make_model', 'v.reg_number', 'v.seller_name', 'v.colour'], $p);
     $res = paged(VEHICLE_SELECT, $w, $p, 'v.purchase_date DESC, v.id DESC');
-    $res['rows'] = array_map('vehicle_calc', $res['rows']);
+    $res['rows'] = array_map(fn($r) => strip_for_staff(vehicle_calc($r), VEHICLE_HIDDEN), $res['rows']);
 
     // Summary boxes
     if (qs('view') === 'stock') {
@@ -110,25 +126,33 @@ route('GET', 'vehicles', function () {
         $res['summary'] = row("SELECT COUNT(*) purchased,
             COALESCE(SUM(vehicle_price + brokerage + transport + other_expenses),0) total_expense,
             COALESCE(SUM(paid_cash),0) cash_expense, COALESCE(SUM(paid_account),0) account_expense,
-            COALESCE(SUM(GREATEST(vehicle_price + brokerage + transport + other_expenses - paid_cash - paid_account, 0)),0) due
-            FROM vehicles WHERE 1 $dw", $pp);
-        $res['summary']['due_all'] = (float) val('SELECT COALESCE(SUM(GREATEST(vehicle_price + brokerage + transport + other_expenses - paid_cash - paid_account, 0)),0) FROM vehicles');
-        $res['summary']['unpaid_challan'] = (float) val('SELECT COALESCE(SUM(unpaid_challan),0) FROM vehicles');
+            0 due FROM vehicles WHERE 1 $dw", $pp);
+        $res['summary']['due_all'] = (float) val("SELECT COALESCE(SUM(GREATEST($DUE, 0)),0) FROM vehicles v");
+        $res['summary']['unpaid_challan'] = (float) val("SELECT COALESCE(SUM(GREATEST(v.unpaid_challan - $CH_PAID, 0)),0) FROM vehicles v");
     }
     return $res;
 });
 
 // Stock ID auto-fill used by every "new entry" window.
 route('GET', 'vehicles/lookup', function () {
-    require_admin();
+    require_staff();
     $v = vehicle_by_code((string) qs('code', ''));
     if ($v['sale_id']) {
         $v['sale'] = row('SELECT * FROM sales WHERE id = ?', [$v['sale_id']]);
     }
-    return $v;
+    return strip_for_staff($v, VEHICLE_HIDDEN);
 });
 
-route('GET', 'vehicles/{id}', function ($a) { require_admin(); return vehicle_by_id((int) $a['id']); });
+// Stock ID suggestions while typing in any "new entry" window (unsold first).
+route('GET', 'vehicles/suggest', function () {
+    require_staff();
+    $q = '%' . trim((string) qs('q', '')) . '%';
+    return rows("SELECT stock_code, make_model, reg_number, status FROM vehicles
+        WHERE stock_code LIKE ? OR reg_number LIKE ? OR make_model LIKE ?
+        ORDER BY status = 'Sold', purchase_date DESC, id DESC LIMIT 15", [$q, $q, $q]);
+});
+
+route('GET', 'vehicles/{id}', function ($a) { require_staff(); return strip_for_staff(vehicle_by_id((int) $a['id']), VEHICLE_HIDDEN); });
 
 route('POST', 'vehicles', function () {
     require_admin();
@@ -158,7 +182,40 @@ route('DELETE', 'vehicles/{id}', function ($a) {
     if (val('SELECT id FROM sales WHERE vehicle_id = ?', [$id])) fail('This vehicle has a sale. Delete the sale first.');
     if (val('SELECT id FROM repairs WHERE vehicle_id = ?', [$id])) fail('This vehicle has repair entries. Delete them first.');
     ledger_clear('purchase', $id);
+    foreach (rows('SELECT id FROM purchase_payments WHERE vehicle_id = ?', [$id]) as $r) ledger_clear('purchase_payment', (int) $r['id']);
+    q('DELETE FROM purchase_payments WHERE vehicle_id = ?', [$id]);
     q('DELETE FROM vehicles WHERE id = ?', [$id]);
+});
+
+// Later payments on a purchase: balance to the seller (kind=due) or the vehicle's unpaid challan (kind=challan).
+route('GET', 'vehicles/{id}/payments', function ($a) {
+    require_admin();
+    $v = vehicle_by_id((int) $a['id']);
+    $v['payments'] = rows('SELECT pp.*, a.name account_name FROM purchase_payments pp JOIN accounts a ON a.id = pp.account_id WHERE pp.vehicle_id = ? ORDER BY pp.pay_date, pp.id', [$v['id']]);
+    return $v;
+});
+
+route('POST', 'vehicles/{id}/payments', function ($a) {
+    require_admin();
+    $v = vehicle_by_id((int) $a['id']);
+    $b = body();
+    $kind = ($b['kind'] ?? 'due') === 'challan' ? 'challan' : 'due';
+    $amt = (float) ($b['amount'] ?? 0);
+    if ($amt <= 0) fail('Enter the amount');
+    $left = $kind === 'due' ? $v['purchase_due'] : $v['challan_due'];
+    if ($amt > $left + 0.001) fail($kind === 'due' ? "Only ₹$left is due to the seller" : "Only ₹$left challan is unpaid");
+    $acc = require_account($b['account_id'] ?? null) ?? fail('Choose cash or the bank it was paid from');
+    $date = date_or_null($b['pay_date'] ?? null) ?? date('Y-m-d');
+    $pid = insert('purchase_payments', ['vehicle_id' => $v['id'], 'kind' => $kind, 'pay_date' => $date, 'amount' => $amt, 'account_id' => $acc, 'note' => str_or_null($b['note'] ?? null)]);
+    ledger_sync('purchase_payment', $pid, $v['stock_code'], [[$date, 'out', $amt, $acc, $kind === 'due' ? 'Purchase due paid · ' . ($v['seller_name'] ?: 'seller') : 'Challan paid']]);
+    return vehicle_by_id($v['id']);
+});
+
+route('DELETE', 'vehicles/{id}/payments/{pid}', function ($a) {
+    require_admin();
+    ledger_clear('purchase_payment', (int) $a['pid']);
+    q('DELETE FROM purchase_payments WHERE id = ? AND vehicle_id = ?', [(int) $a['pid'], (int) $a['id']]);
+    return ['ok' => true];
 });
 
 // Photos for the website (multipart field "photos[]")

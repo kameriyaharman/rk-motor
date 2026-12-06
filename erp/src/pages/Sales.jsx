@@ -9,11 +9,11 @@ import { inr, num, dmy, today, toNum, bkEmi } from '../format';
 const recv = (f) => toNum(f.vehicle_price) + toNum(f.nt_amount) + toNum(f.insurance_amount) + toNum(f.others) - toNum(f.discount);
 const isFin = (f) => f.finance_partner_id && f.finance_partner_id !== 'cash';
 
-function fields(modes, editing, emiCfg) {
+function fields(modes, editing, emiCfg, admin = true) {
   const sug = (f) => bkEmi(recv(f) - toNum(f.down_payment), f.tenure, emiCfg);
   return [
     { section: 'Vehicle — type stock ID, rest fills automatically', name: 'stock_code', label: 'Stock ID', type: editing ? 'text' : 'stock', readonly: editing, required: true },
-    { name: 'invoice_no', label: 'Invoice no', type: 'number', placeholder: 'auto', hint: 'Leave empty for next number' },
+    { name: 'invoice_no', label: 'Invoice no', placeholder: 'auto (SI/26/001)', hint: 'Leave empty for the next number' },
     { name: 'sale_date', label: 'Sale date', type: 'date' },
     { name: 'vehicle_type', label: 'Vehicle type', auto: true },
     { name: 'make_model', label: 'Make & model', auto: true },
@@ -24,7 +24,7 @@ function fields(modes, editing, emiCfg) {
     { name: 'km_run', label: 'KM run', auto: true },
     { name: 'odo_at_sale', label: 'ODO at delivery', type: 'number' },
     { name: 'tag_min', label: 'Tag / minimum price', auto: true },
-    { name: 'total_costing', label: 'Total purchase costing', type: 'calc', value: (f) => toNum(f.total_costing) },
+    { name: 'total_costing', label: 'Total purchase costing', type: 'calc', show: () => admin, value: (f) => toNum(f.total_costing) },
     { section: 'Customer', name: 'customer_name', label: 'Sold to', required: true },
     { name: 'address', label: 'Address' },
     { name: 'phone', label: 'Phone no', type: 'phone', required: true },
@@ -49,9 +49,9 @@ function fields(modes, editing, emiCfg) {
     { name: 'account_id', label: 'Account', type: 'select', options: 'banks', show: (f) => toNum(f.recv_account) > 0 },
     { name: 'due', label: 'Payment due = calculated', type: 'calc', value: (f) => (isFin(f) ? toNum(f.down_payment) : recv(f)) - toNum(f.recv_cash) - toNum(f.recv_upi) - toNum(f.recv_account) - toNum(f.collected_later) },
     { name: 'next_payment_date', label: 'Next payment date', type: 'date' },
-    { name: 'profit', label: 'Vehicle sell profit = calculated', type: 'calc', value: (f) => toNum(f.vehicle_price) + toNum(f.others) - toNum(f.discount) - toNum(f.total_costing), hint: 'Price + others − discount − costing (NT & insurance profit counted in their tabs)' },
+    { name: 'profit', label: 'Vehicle sell profit = calculated', type: 'calc', show: () => admin, value: (f) => toNum(f.vehicle_price) + toNum(f.others) - toNum(f.discount) - toNum(f.total_costing), hint: 'Price + others − discount − costing (NT & insurance profit counted in their tabs)' },
     { section: 'Documents handed over (delivery note)', name: 'h_rc', label: 'RC', type: 'select', options: ['OG', 'Copy'], placeholder: 'Not given' },
-    { name: 'h_insurance', label: 'Insurance', type: 'checkbox' },
+    { name: 'h_insurance', label: 'Insurance policy bond', type: 'checkbox' },
     { name: 'h_tax', label: 'Tax receipt', type: 'checkbox' },
     { name: 'h_puc', label: 'PUC certificate', type: 'checkbox' },
     { name: 'h_key', label: 'Key', type: 'checkbox' },
@@ -86,7 +86,8 @@ function prepare(f, emiCfg) {
 
 function SaleDetail({ id, onClose, onEdit, onChanged }) {
   const nav = useNavigate();
-  const { meta } = useApp();
+  const { meta, user } = useApp();
+  const admin = user.role === 'admin';
   const [s, setS] = useState(null);
   const [err, setErr] = useState('');
   const [pay, setPay] = useState({ pay_date: today(), amount: '', account_id: '', next_payment_date: '' });
@@ -104,9 +105,9 @@ function SaleDetail({ id, onClose, onEdit, onChanged }) {
   };
   return (
     <Modal title={`Sale · ${s.stock_code} · Invoice ${s.invoice_no}`} onClose={onClose} footer={<>
-      <button className="btn danger" onClick={del}>Delete sale</button>
+      {admin && <button className="btn danger" onClick={del}>Delete sale</button>}
       <button className="btn" onClick={() => nav(`/print/${id}`)}>🖨 Invoice & delivery note</button>
-      <button className="btn primary" onClick={() => onEdit(s)}>Edit sale</button>
+      {admin && <button className="btn primary" onClick={() => onEdit(s)}>Edit sale</button>}
     </>}>
       <Err msg={err} />
       <div className="cards">
@@ -118,13 +119,13 @@ function SaleDetail({ id, onClose, onEdit, onChanged }) {
           {s.is_finance && <div className="kv"><span>Down payment / financed</span><span>{inr(s.down_payment)} / {inr(s.financed_amount)}</span></div>}
           <div className="kv"><span>Received so far</span><span>{inr(s.total_received)}</span></div>
           <div className="kv total"><span>Payment due</span><span className={s.payment_due > 0 ? 'neg' : 'pos'}>{inr(s.payment_due)}</span></div>
-          <div className="kv"><span>Vehicle sell profit</span><b>{inr(s.profit)}</b></div>
+          {admin && <div className="kv"><span>Vehicle sell profit</span><b>{inr(s.profit)}</b></div>}
         </div>
         <div className="card">
           <h4>Balance payments</h4>
           {s.payments.length ? s.payments.map((p) => (
             <div className="kv" key={p.id}><span>{dmy(p.pay_date)} · {p.account_name}</span>
-              <span>{inr(p.amount)} <button className="btn small ghost" onClick={async () => { if (confirm('Remove this payment?')) { await api(`sales/${id}/payments/${p.id}`, { method: 'DELETE' }); load(); onChanged(); } }}>✕</button></span></div>
+              <span>{inr(p.amount)} {admin && <button className="btn small ghost" onClick={async () => { if (confirm('Remove this payment?')) { await api(`sales/${id}/payments/${p.id}`, { method: 'DELETE' }); load(); onChanged(); } }}>✕</button>}</span></div>
           )) : <div className="muted">No later payments</div>}
           {s.payment_due > 0 && (
             <div className="fgrid" style={{ marginTop: 10 }}>
@@ -142,7 +143,8 @@ function SaleDetail({ id, onClose, onEdit, onChanged }) {
 }
 
 export default function Sales() {
-  const { meta } = useApp();
+  const { meta, user } = useApp();
+  const admin = user.role === 'admin';
   const nav = useNavigate();
   const [edit, setEdit] = useState(null);
   const [view, setView] = useState(null);
@@ -184,7 +186,7 @@ export default function Sales() {
     { key: 'profit', label: 'Vehicle sell profit', r: 1, render: (s) => <b className={s.profit < 0 ? 'neg' : 'pos'}>{inr(s.profit)}</b> },
     { key: 'print', label: 'Print', render: (x) => <button className="btn small" title="Invoice & delivery note" onClick={(e) => { e.stopPropagation(); nav(`/print/${x.id}`); }}>🖨 Invoice</button>, excel: () => '' },
     { key: 'note', label: 'Note' },
-  ];
+  ].filter((c) => admin || !['total_costing', 'profit'].includes(c.key));
   const openEdit = (s) => {
     const h = s.handover || {};
     setView(null);
@@ -192,7 +194,7 @@ export default function Sales() {
   };
   return (
     <>
-      <ListPage endpoint="sales" columns={cols} frozen={4} reload={reload} exportName="sales" searchPlaceholder="Search stock ID, customer, phone, invoice…"
+      <ListPage endpoint="sales" columns={cols} frozen={1} reload={reload} exportName="sales" searchPlaceholder="Search stock ID, customer, phone, invoice…"
         filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'selling_mode', label: 'Selling mode', options: [{ value: 'Cash', label: 'Cash' }, ...meta.finance_partners.map((p) => ({ value: p.id, label: p.name }))] },
           { key: 'payment_status', label: 'Payment status', options: [{ value: 'Due', label: 'Due' }, { value: 'Clear', label: 'Clear' }] }]}
         boxes={(s) => <Boxes items={[
@@ -203,8 +205,8 @@ export default function Sales() {
         ]} />}
         addLabel="Add New Sale" onAdd={() => setEdit({ sale_date: today(), finance_partner_id: 'cash', h_key: true, h_invoice: true })}
         onRowClick={(s) => setView(s.id)} noteTitle={(s) => s.stock_code}
-        onNoteEdit={(s, note) => api(`sales/${s.id}`, { method: 'PUT', body: { note } })} />
-      {edit && <FormModal title={edit.id ? `Edit sale · ${edit.stock_code}` : 'Add new sale'} endpoint="sales" id={edit.id} fields={fields(modes, !!edit.id, meta.emi)} initial={edit}
+        onNoteEdit={admin ? (s, note) => api(`sales/${s.id}`, { method: 'PUT', body: { note } }) : undefined} />
+      {edit && <FormModal title={edit.id ? `Edit sale · ${edit.stock_code}` : 'Add new sale'} endpoint="sales" id={edit.id} fields={fields(modes, !!edit.id, meta.emi, admin)} initial={edit}
         onLookup={fillVehicle} prepare={(f) => prepare(f, meta.emi)} onClose={() => setEdit(null)} onSaved={(s) => { r(); setView(s.id); }} saveLabel="Save sale" />}
       {view && <SaleDetail id={view} onClose={() => setView(null)} onEdit={openEdit} onChanged={r} />}
     </>

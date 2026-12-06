@@ -18,6 +18,15 @@ function current_user(): ?array {
 
 function require_login(): array { $u = current_user(); if (!$u) fail('Please log in', 401); return $u; }
 function require_admin(): array { $u = require_login(); if ($u['role'] !== 'admin') fail('Admin only', 403); return $u; }
+/** ERP staff panel: admin or staff (website-only users are excluded). */
+function require_staff(): array { $u = require_login(); if (!in_array($u['role'], ['admin', 'staff'], true)) fail('Not allowed', 403); return $u; }
+function is_admin(): bool { $u = current_user(); return (bool) $u && $u['role'] === 'admin'; }
+/** Staff never see profit / purchase-cost figures: drop those keys from a row (or list of rows). */
+function strip_for_staff(array $r, array $keys): array {
+    if (is_admin()) return $r;
+    foreach ($keys as $k) unset($r[$k]);
+    return $r;
+}
 
 function login(string $username, string $password): array {
     $u = row('SELECT * FROM users WHERE username = ? AND active = 1', [$username]);

@@ -8,6 +8,7 @@ route('GET', 'meta', function () {
         'accounts' => rows('SELECT id, name, type FROM accounts WHERE active = 1 ORDER BY sort_order, id'),
         'finance_partners' => rows('SELECT id, name FROM finance_partners WHERE active = 1 ORDER BY id'),
         'options' => OPTIONS,
+        'business' => ['business_name' => setting('business_name', 'BK Motors'), 'address' => setting('address', ''), 'phone' => setting('phone', '')],
         'emi' => ['rate' => (float) setting('emi_rate', 14), 'processing' => (float) setting('emi_processing', 6), 'insurance' => (float) setting('emi_insurance', 1800)],
     ];
 });
@@ -27,7 +28,7 @@ const OPTIONS = [
     'repair_status' => ['Paid', 'Due', 'Hold'],
     'disbursement_status' => ['Pending', 'Completed'],
     'nt_job' => ['TO/CASH', 'TO/HPT/CASH', 'TO/HPT/HPA', 'TO/HPA'],
-    'nt_status' => ['Submitted', 'Pending', 'Challan', 'Completed'],
+    'nt_status' => ['Payment due', 'Processing', 'Submitted', 'Challan', 'Completed', 'Pending'],
     'nt_payment_status' => ['TO payment due', 'Pending', 'Completed'],
     'insurance_type' => ['Comprehensive', 'Third party', 'Zero dep'],
     'insurance_status' => ['Pending', 'Completed'],
@@ -57,7 +58,10 @@ route('PUT', 'settings', function () {
     $allowed = ['business_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'timings', 'map_embed', 'stat_delivered', 'stat_rc_days', 'offer_title', 'offer_text', 'emi_rate', 'emi_processing', 'emi_insurance', 'invoice_next', 'whatsapp_link', 'facebook', 'youtube', 'map_link'];
     foreach (body() as $k => $v) {
         if (!in_array($k, $allowed, true)) continue;
-        if ($k === 'invoice_next' && (!ctype_digit((string) $v) || (int) $v < 1)) fail('Next invoice number must be a whole number');
+        if ($k === 'invoice_next') {
+            $v = strtoupper(trim((string) $v));
+            if (!preg_match('#^SI/\d{2}/\d{1,5}$#', $v)) fail('Next invoice number must look like SI/26/001');
+        }
         q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [$k, (string) $v]);
     }
     return ['ok' => true];
@@ -151,4 +155,16 @@ route('DELETE', 'gallery/{id}', function ($a) {
     $p = val('SELECT path FROM gallery WHERE id = ?', [(int) $a['id']]);
     q('DELETE FROM gallery WHERE id = ?', [(int) $a['id']]);
     if ($p && is_file(__DIR__ . '/../' . $p)) @unlink(__DIR__ . '/../' . $p);
+});
+
+// Fresh start: removes every entry (purchase, stock, sales, repairs, services, expenses, ledger, leads, attendance, salary).
+// Settings, cash/bank accounts, finance partners, staff, users and website content are kept.
+route('POST', 'reset-data', function () {
+    $me = require_admin();
+    $b = body();
+    if (($b['confirm'] ?? '') !== 'DELETE') fail('Type DELETE to confirm');
+    $hash = val('SELECT password_hash FROM users WHERE id = ?', [$me['id']]);
+    if (!password_verify((string) ($b['password'] ?? ''), (string) $hash)) fail('Admin password is wrong');
+    reset_entry_data();
+    return ['ok' => true];
 });

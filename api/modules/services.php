@@ -146,7 +146,7 @@ function svc_validate_and_ledger(string $key, int $id): array {
 
 foreach (array_keys(SVC) as $key) {
     route('GET', $key, function () use ($key) {
-        require_admin();
+        $key === 'name-transfers' ? require_staff() : require_admin();
         $t = svc_table($key);
         $p = [];
         $w = svc_from($t) . ' WHERE 1' . date_range('COALESCE(s.sale_date, x.entry_date)', $p);
@@ -164,12 +164,15 @@ foreach (array_keys(SVC) as $key) {
         }
         $w .= search_filter(['v.stock_code', 's.customer_name', 'x.o_customer', 'v.reg_number', 'x.o_reg_no', 'v.make_model', 'x.o_model'], $p);
         $res = paged('SELECT x.*, ' . SVC_VEHICLE_COLS . $extra, $w, $p, 'COALESCE(s.sale_date, x.entry_date) DESC, x.id DESC');
-        $res['rows'] = array_map(fn($r) => svc_calc($key, $r), $res['rows']);
-        $res['summary'] = svc_summary($key);
+        $res['rows'] = array_map(fn($r) => strip_for_staff(svc_calc($key, $r), ['profit']), $res['rows']);
+        $res['summary'] = strip_for_staff(svc_summary($key), ['month_profit']);
         return $res;
     });
 
-    route('GET', "$key/{id}", function ($a) use ($key) { require_admin(); return svc_get($key, (int) $a['id']); });
+    route('GET', "$key/{id}", function ($a) use ($key) {
+        $key === 'name-transfers' ? require_staff() : require_admin();
+        return strip_for_staff(svc_get($key, (int) $a['id']), ['profit']);
+    });
 
     route('POST', $key, function () use ($key) {
         require_admin();

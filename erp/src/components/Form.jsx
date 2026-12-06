@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
 import { useApp, Modal, Err } from './ui';
 import { inr } from '../format';
@@ -19,6 +19,34 @@ export function useOptions() {
     if (opt === 'partners') return meta.finance_partners.map((p) => ({ value: p.id, label: p.name }));
     return (meta.options[opt] || []).map((o) => ({ value: o, label: o }));
   };
+}
+
+/** Stock ID box with live suggestions (stock ID, model, reg no) — picking one fills the rest of the form. */
+function StockInput({ value, readOnly, onChange, onLookup }) {
+  const id = useId();
+  const [list, setList] = useState([]);
+  const t = useRef();
+  useEffect(() => {
+    if (readOnly) return undefined;
+    clearTimeout(t.current);
+    t.current = setTimeout(() => api('vehicles/suggest', { query: { q: value || '' } }).then(setList).catch(() => {}), 200);
+    return () => clearTimeout(t.current);
+  }, [value, readOnly]);
+  const pick = (v) => {
+    const hit = list.find((x) => x.stock_code === v);
+    onChange(v);
+    if (hit && onLookup) onLookup(v);
+  };
+  return (
+    <>
+      <input value={value ?? ''} readOnly={readOnly} list={readOnly ? undefined : id} placeholder="Type stock ID, model or reg no" autoComplete="off"
+        onChange={(e) => pick(e.target.value.toUpperCase())}
+        onBlur={() => value && onLookup && onLookup(value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), onLookup && onLookup(value))} />
+      <datalist id={id}>
+        {list.map((x) => <option key={x.stock_code} value={x.stock_code}>{`${x.make_model}${x.reg_number ? ' · ' + x.reg_number : ''} · ${x.status}`}</option>)}
+      </datalist>
+    </>
+  );
 }
 
 export function Field({ f, form, set, onLookup }) {
@@ -52,10 +80,7 @@ export function Field({ f, form, set, onLookup }) {
     case 'calc': input = <input readOnly className="calc" value={f.money === false ? v : inr(v)} />; break;
     case 'checkbox': input = <input type="checkbox" checked={!!form[f.name]} onChange={(e) => set(f.name, e.target.checked)} style={{ width: 'auto' }} />; break;
     case 'stock':
-      input = (
-        <input {...common} placeholder="BKM/26/34" onChange={(e) => set(f.name, e.target.value.toUpperCase())}
-          onBlur={() => v && onLookup && onLookup(v)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), onLookup && onLookup(v))} />
-      );
+      input = <StockInput value={v} readOnly={ro || f.auto} onChange={(x) => set(f.name, x)} onLookup={onLookup} />;
       break;
     default: input = <input type="text" {...common} />;
   }

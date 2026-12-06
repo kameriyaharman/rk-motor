@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import writeXlsxFile from 'write-excel-file';
 import { api } from '../api';
 import { FormModal } from '../components/Form';
-import { Err, Pill } from '../components/ui';
+import { Boxes, Err, Pill } from '../components/ui';
 import { inr, dmy, today, toNum } from '../format';
 
 const STAFF_FIELDS = [
@@ -66,9 +66,14 @@ export default function Staff() {
         <button className="btn primary" onClick={() => setEditStaff({ working_days: 26, joining_date: today() })}>＋ Register New Staff</button>
       </div>
       <Err msg={err} />
+      {data && <Boxes items={[
+        { icon: '👔', label: 'Total salary this month', value: inr(data.rows.reduce((a, r) => a + r.final_amount, 0)), sub: `${data.rows.length} staff` },
+        { icon: '✅', label: 'Salary paid', value: inr(data.rows.reduce((a, r) => a + (r.payment_status === 'Paid' ? Number(r.paid_amount) : 0), 0)) },
+        { icon: '⏳', label: 'Salary payment due', value: inr(data.rows.reduce((a, r) => a + Math.max(0, r.dues), 0)), sub: `${data.rows.filter((r) => r.dues > 0).length} staff not fully paid` },
+      ]} />}
       <div className="tablewrap">
         <table className="grid">
-          <thead><tr>{['Staff ID', 'Staff name', 'Designation', 'Joining date', 'Monthly salary', 'Attendance payment', 'Half day payment', 'Incentive', 'Previous due', 'Deduction', 'Advance payment', 'Final amount', 'Payment status', 'Payment date', 'Dues if any', ''].map((h, i) => <th key={i} className={i >= 4 && i <= 11 ? 'r' : ''}>{h}</th>)}</tr></thead>
+          <thead><tr>{['Staff ID', 'Staff name', 'Designation', 'Joining date', 'Monthly salary', 'Attendance payment', 'Half day payment', 'Incentive', 'Previous due', 'Deduction', 'Advance payment', 'Final amount', 'Payment status', 'Payment date', 'Salary due', ''].map((h, i) => <th key={i} className={i >= 4 && i <= 11 ? 'r' : ''}>{h}</th>)}</tr></thead>
           <tbody>
             {data?.rows.map((r) => (
               <tr key={r.staff_id} className="click" onClick={() => setEditSal({ ...r, att: `${r.days_present} P · ${r.half_days} H/D · ${r.absent} A · ${r.week_off} W/O`, paid_amount: r.payment_status === 'Paid' ? r.paid_amount : '' })}>
@@ -78,7 +83,7 @@ export default function Staff() {
                 <td className="r">{inr(r.half_day_pay)}<br /><small className="muted">{r.half_days} H/D</small></td>
                 <td className="r">{inr(r.incentive)}</td><td className="r">{inr(r.previous_due)}</td><td className="r">{inr(r.deduction)}</td><td className="r">{inr(r.advance)}</td>
                 <td className="r"><b>{inr(r.final_amount)}</b></td>
-                <td><Pill v={r.payment_status} /></td><td>{dmy(r.payment_date)}</td><td className="r">{inr(r.payment_status === 'Paid' ? r.dues : 0)}</td>
+                <td><Pill v={r.payment_status} /></td><td>{dmy(r.payment_date)}</td><td className="r"><span className={r.dues > 0 ? 'neg' : ''}>{inr(r.dues)}</span></td>
                 <td><button className="btn small" onClick={(e) => { e.stopPropagation(); setEditStaff({ ...staff.find((s) => Number(s.id) === r.staff_id) }); }}>Edit staff</button></td>
               </tr>
             ))}

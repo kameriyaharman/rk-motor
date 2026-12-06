@@ -31,3 +31,14 @@ function require_account($id, string $label = 'Account'): ?int {
     if (!val('SELECT id FROM accounts WHERE id = ?', [(int) $id])) fail("$label not found");
     return (int) $id;
 }
+
+/** Tables holding day-to-day entries. "Fresh start" empties these; settings, accounts, partners, staff, users & website stay. */
+const ENTRY_TABLES = ['vehicles', 'leads', 'repairs', 'sales', 'sale_payments', 'purchase_payments', 'finances', 'name_transfers', 'insurances',
+    'expenses', 'ledger', 'attendance', 'salaries'];
+
+function reset_entry_data(): void {
+    foreach (ENTRY_TABLES as $t) db()->exec("DELETE FROM $t");
+    foreach (ENTRY_TABLES as $t) { try { db()->exec("ALTER TABLE $t AUTO_INCREMENT = 1"); } catch (Throwable $e) {} }
+    q("INSERT INTO settings (k, v) VALUES ('invoice_next', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", ['SI/' . date('y') . '/001']);
+    foreach (glob(__DIR__ . '/../uploads/vehicles/*') ?: [] as $f) if (is_file($f)) @unlink($f);
+}

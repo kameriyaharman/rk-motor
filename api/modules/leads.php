@@ -32,7 +32,7 @@ function lead_out(array $l): array {
 }
 
 route('GET', 'leads', function () {
-    require_admin();
+    require_staff();
     $p = [];
     $w = 'FROM leads l LEFT JOIN vehicles v ON v.id = l.vehicle_id WHERE 1';
     $w .= date_range('l.lead_date', $p);
@@ -48,7 +48,7 @@ route('GET', 'leads', function () {
 });
 
 route('POST', 'leads', function () {
-    require_admin();
+    require_staff();
     $d = lead_fields(body(), true);
     $d['lead_code'] = next_code('leads', 'lead_code', 'LED', $d['lead_date']);
     $id = insert('leads', $d);
@@ -56,9 +56,9 @@ route('POST', 'leads', function () {
 });
 
 route('PUT', 'leads/{id}', function ($a) {
-    require_admin();
+    require_staff();
     update('leads', (int) $a['id'], lead_fields(body(), false));
     return lead_out(row('SELECT * FROM leads WHERE id = ?', [(int) $a['id']]) ?? fail('Lead not found', 404));
 });
 
-route('DELETE', 'leads/{id}', function ($a) { require_admin(); q('DELETE FROM leads WHERE id = ?', [(int) $a['id']]); });
+route('DELETE', 'leads/{id}', function ($a) { require_staff(); q('DELETE FROM leads WHERE id = ?', [(int) $a['id']]); });

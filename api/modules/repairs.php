@@ -45,12 +45,15 @@ function repair_check(int $id): void {
 }
 
 route('GET', 'repairs', function () {
-    require_admin();
+    require_staff();
     $p = [];
     $w = 'FROM repairs r JOIN vehicles v ON v.id = r.vehicle_id LEFT JOIN accounts a ON a.id = r.account_id WHERE 1';
     $w .= date_range('r.repair_date', $p);
     $w .= eq_filter('vehicle_type', 'v.vehicle_type', $p);
     $w .= eq_filter('status', 'r.status', $p);
+    $pf = qs('paid_from'); // Cash | <bank account id>
+    if ($pf === 'Cash') $w .= ' AND r.paid_cash > 0';
+    elseif ($pf !== null && $pf !== 'All') { $w .= ' AND r.paid_bank > 0 AND r.account_id = ?'; $p[] = (int) $pf; }
     $w .= search_filter(['v.stock_code', 'v.reg_number', 'v.make_model', 'r.garage', 'r.work_type'], $p);
     $res = paged('SELECT r.*, v.stock_code, v.purchase_date, v.vehicle_type, v.make_model, v.colour, v.reg_number, a.name AS account_name', $w, $p, 'r.repair_date DESC, r.id DESC');
     $res['rows'] = array_map('repair_out', $res['rows']);
@@ -64,7 +67,7 @@ route('GET', 'repairs', function () {
 });
 
 route('POST', 'repairs', function () {
-    require_admin();
+    require_staff();
     $id = insert('repairs', repair_fields(body(), true));
     repair_check($id);
     repair_sync_ledger($id);
@@ -72,7 +75,7 @@ route('POST', 'repairs', function () {
 });
 
 route('PUT', 'repairs/{id}', function ($a) {
-    require_admin();
+    require_staff();
     $id = (int) $a['id'];
     if (!val('SELECT id FROM repairs WHERE id = ?', [$id])) fail('Repair not found', 404);
     update('repairs', $id, repair_fields(body(), false));
@@ -82,7 +85,7 @@ route('PUT', 'repairs/{id}', function ($a) {
 });
 
 route('DELETE', 'repairs/{id}', function ($a) {
-    require_admin();
+    require_staff();
     ledger_clear('repair', (int) $a['id']);
     q('DELETE FROM repairs WHERE id = ?', [(int) $a['id']]);
 });

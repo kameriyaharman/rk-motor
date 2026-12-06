@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
-import { Boxes, Modal, Pill, Err } from '../components/ui';
+import { Boxes, Modal, Pill, Err, useApp } from '../components/ui';
 import { inr, num, dmy } from '../format';
 
 const STOCK_FIELDS = [
@@ -58,6 +58,8 @@ function Photos({ v, onClose, onChanged }) {
 }
 
 export default function Stock() {
+  const { user } = useApp();
+  const admin = user.role === 'admin';
   const [edit, setEdit] = useState(null);
   const [photos, setPhotos] = useState(null);
   const [reload, setReload] = useState(0);
@@ -75,15 +77,15 @@ export default function Stock() {
     { key: 'insurance_validity', label: 'Insurance validity', render: (v) => dmy(v.insurance_validity) },
     { key: 'tag_price', label: 'Tag price', r: 1, render: (v) => inr(v.tag_price) },
     { key: 'min_price', label: 'Minimum selling price', r: 1, render: (v) => inr(v.min_price) },
-    { key: 'total_costing', label: 'Total costing', r: 1, render: (v) => inr(v.total_costing) },
+    admin && { key: 'total_costing', label: 'Total costing', r: 1, render: (v) => inr(v.total_costing) },
     { key: 'finance_down', label: 'Finance facility (down)', r: 1, render: (v) => (v.finance_down === null ? <span className="muted">Only cash</span> : num(v.finance_down)), excel: (v) => v.finance_down ?? 'Only cash' },
     { key: 'status', label: 'Status', render: (v) => <Pill v={v.status} /> },
-    { key: 'photos', label: 'Website', render: (v) => <button className="btn small" onClick={(e) => { e.stopPropagation(); setPhotos(v); }}>📷 {v.photos.length}{v.show_on_website ? '' : ' · hidden'}</button>, excel: (v) => v.photos.length },
+    { key: 'photos', label: 'Website', render: (v) => <button className="btn small" disabled={!admin} onClick={(e) => { e.stopPropagation(); setPhotos(v); }}>📷 {v.photos.length}{v.show_on_website ? '' : ' · hidden'}</button>, excel: (v) => v.photos.length },
     { key: 'note', label: 'Note' },
   ];
   return (
     <>
-      <ListPage endpoint="vehicles" query={{ view: 'stock' }} columns={cols} frozen={1} reload={reload} exportName="stock" dateRange="open"
+      <ListPage endpoint="vehicles" query={{ view: 'stock' }} columns={cols.filter(Boolean)} frozen={1} reload={reload} exportName="stock" dateRange="open"
         searchPlaceholder="Search stock ID, model, reg no…"
         filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'status', label: 'Status', options: 'stock_status' }]}
         boxes={(s) => <Boxes items={[
@@ -93,8 +95,8 @@ export default function Stock() {
           Number(s.cars) > 0 && { icon: '🚗', label: 'Total car', value: s.cars },
           { icon: '✅', label: 'Ready to sell', value: s.ready ?? 0 },
         ]} />}
-        onRowClick={(v) => setEdit(v)} noteTitle={(v) => v.stock_code}
-        onNoteEdit={(v, note) => api(`vehicles/${v.id}`, { method: 'PUT', body: { note } })} />
+        onRowClick={admin ? (v) => setEdit(v) : undefined} noteTitle={(v) => v.stock_code}
+        onNoteEdit={admin ? (v, note) => api(`vehicles/${v.id}`, { method: 'PUT', body: { note } }) : undefined} />
       {edit && <FormModal title={`Edit stock · ${edit.stock_code}`} endpoint="vehicles" id={edit.id} fields={STOCK_FIELDS}
         initial={{ ...edit, vehicle: `${edit.vehicle_type} · ${edit.make_model}`, total_costing_txt: inr(edit.total_costing), show_on_website: !!Number(edit.show_on_website) }}
         prepare={(f) => ({ tag_price: f.tag_price, min_price: f.min_price, finance_down: f.finance_down, status: edit.status === 'Sold' ? undefined : f.status, insurance_validity: f.insurance_validity, km_run: f.km_run, fuel: f.fuel, show_on_website: f.show_on_website, description: f.description, note: f.note })}

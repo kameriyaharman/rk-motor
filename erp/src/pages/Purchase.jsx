@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
-import { Boxes, Pill } from '../components/ui';
+import { Boxes, Err, Modal, Pill, useApp } from '../components/ui';
 import { inr, num, dmy, today, toNum } from '../format';
 
 const base = (f) => toNum(f.vehicle_price) + toNum(f.brokerage) + toNum(f.transport) + toNum(f.other_expenses);
@@ -35,7 +35,8 @@ export const PURCHASE_FIELDS = [
   { section: 'Payment', name: 'paid_cash', label: 'Paid in cash', type: 'money' },
   { name: 'paid_account', label: 'Paid from account', type: 'money' },
   { name: 'account_id', label: 'Account', type: 'select', options: 'banks' },
-  { name: 'due', label: 'Due payment = calculated', type: 'calc', value: (f) => base(f) - toNum(f.paid_cash) - toNum(f.paid_account) },
+  { name: 'paid_later', label: 'Paid later (due payments)', type: 'calc', show: (f) => toNum(f.paid_later) > 0, value: (f) => toNum(f.paid_later) },
+  { name: 'due', label: 'Due payment = calculated', type: 'calc', value: (f) => base(f) - toNum(f.paid_cash) - toNum(f.paid_account) - toNum(f.paid_later) },
   { section: 'Documents', name: 'doc_owner', label: 'Owner document', type: 'select', options: 'yes_no' },
   { name: 'doc_rc', label: 'Registration certificate', type: 'select', options: 'yes_no' },
   { name: 'doc_tax', label: 'Tax / token', type: 'select', options: 'yes_no' },
@@ -44,10 +45,61 @@ export const PURCHASE_FIELDS = [
   { name: 'note', label: 'Note', type: 'textarea' },
 ];
 
+/** Pay the seller's due later, or pay off (revoke) the unpaid challan — each payment reduces cash / bank. */
+function PurchasePayments({ id, onClose, onChanged }) {
+  const { meta } = useApp();
+  const [v, setV] = useState(null);
+  const [err, setErr] = useState('');
+  const [pay, setPay] = useState({ kind: 'due', pay_date: today(), amount: '', account_id: '', note: '' });
+  const load = () => api(`vehicles/${id}/payments`).then((r) => { setV(r); setPay((p) => ({ ...p, kind: r.purchase_due > 0 ? 'due' : 'challan' })); }).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, [id]);
+  if (!v) return <Modal title="Payments" onClose={onClose}><Err msg={err} />Loading…</Modal>;
+  const left = pay.kind === 'due' ? v.purchase_due : v.challan_due;
+  const add = async () => {
+    setErr('');
+    try { await api(`vehicles/${id}/payments`, { method: 'POST', body: pay }); setPay({ ...pay, amount: '', note: '' }); load(); onChanged(); } catch (e) { setErr(e.message); }
+  };
+  return (
+    <Modal title={`Due payment & challan · ${v.stock_code}`} onClose={onClose} footer={<button className="btn" onClick={onClose}>Close</button>}>
+      <Err msg={err} />
+      <div className="cards">
+        <div className="card">
+          <h4>{v.make_model} · {v.reg_number || '—'}</h4>
+          <div className="kv"><span>Seller</span><span>{v.seller_name || '—'} {v.seller_phone ? '· ' + v.seller_phone : ''}</span></div>
+          <div className="kv total"><span>Due to seller</span><span className={v.purchase_due > 0 ? 'neg' : 'pos'}>{inr(v.purchase_due)}</span></div>
+          <div className="kv"><span>Unpaid challan (entered)</span><span>{inr(v.unpaid_challan)}</span></div>
+          <div className="kv total"><span>Challan still unpaid</span><span className={v.challan_due > 0 ? 'neg' : 'pos'}>{inr(v.challan_due)}</span></div>
+        </div>
+        <div className="card">
+          <h4>Payments made later</h4>
+          {v.payments.length ? v.payments.map((p) => (
+            <div className="kv" key={p.id}><span>{dmy(p.pay_date)} · {p.kind === 'due' ? 'Due paid' : 'Challan paid'} · {p.account_name}</span>
+              <span>{inr(p.amount)} <button className="btn small ghost" onClick={async () => { if (confirm('Remove this payment?')) { await api(`vehicles/${id}/payments/${p.id}`, { method: 'DELETE' }); load(); onChanged(); } }}>✕</button></span></div>
+          )) : <div className="muted">No later payments</div>}
+        </div>
+      </div>
+      {(v.purchase_due > 0 || v.challan_due > 0) ? (
+        <div className="fgrid" style={{ marginTop: 12 }}>
+          <div className="field"><label>Payment for</label><select value={pay.kind} onChange={(e) => setPay({ ...pay, kind: e.target.value })}>
+            {v.purchase_due > 0 && <option value="due">Due payment to seller</option>}
+            {v.challan_due > 0 && <option value="challan">Pay off unpaid challan</option>}
+          </select></div>
+          <div className="field"><label>Date</label><input type="date" value={pay.pay_date} onChange={(e) => setPay({ ...pay, pay_date: e.target.value })} /></div>
+          <div className="field"><label>Amount (left {inr(left)})</label><input type="number" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></div>
+          <div className="field"><label>Paid from</label><select value={pay.account_id} onChange={(e) => setPay({ ...pay, account_id: e.target.value })}><option value="">— select —</option>{meta.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+          <div className="field"><label>Note</label><input value={pay.note} onChange={(e) => setPay({ ...pay, note: e.target.value })} /></div>
+          <div className="field"><label>&nbsp;</label><button className="btn primary" onClick={add}>Record payment</button></div>
+        </div>
+      ) : <div className="ok-msg" style={{ marginTop: 12 }}>Nothing due on this purchase.</div>}
+    </Modal>
+  );
+}
+
 const KEEP = PURCHASE_FIELDS.filter((f) => f.type !== 'calc' && f.name !== 'stock_code').map((f) => f.name);
 
 export default function Purchase() {
   const [edit, setEdit] = useState(null);
+  const [payFor, setPayFor] = useState(null);
   const [reload, setReload] = useState(0);
   const cols = [
     { key: 'stock_code', label: 'Stock ID', render: (v) => <b>{v.stock_code}</b> },
@@ -66,6 +118,7 @@ export default function Purchase() {
     { key: 'seller_phone', label: 'Phone no' },
     { key: 'vehicle_price', label: 'Vehicle price', r: 1, render: (v) => inr(v.vehicle_price) },
     { key: 'unpaid_challan', label: 'Unpaid challan', r: 1, render: (v) => inr(v.unpaid_challan) },
+    { key: 'challan_due', label: 'Challan still unpaid', r: 1, render: (v) => <span className={v.challan_due > 0 ? 'neg' : ''}>{inr(v.challan_due)}</span> },
     { key: 'brokerage', label: 'Brokerage', r: 1, render: (v) => inr(v.brokerage) },
     { key: 'transport', label: 'Transport', r: 1, render: (v) => inr(v.transport) },
     { key: 'repair_cost', label: 'Repair (auto)', r: 1, render: (v) => inr(v.repair_cost) },
@@ -74,6 +127,7 @@ export default function Purchase() {
     { key: 'paid_cash', label: 'Paid in cash', r: 1, render: (v) => inr(v.paid_cash) },
     { key: 'paid_account', label: 'Paid from account', r: 1, render: (v) => inr(v.paid_account) },
     { key: 'account_name', label: 'Account' },
+    { key: 'paid_later', label: 'Paid later', r: 1, render: (v) => inr(v.paid_later) },
     { key: 'purchase_due', label: 'Due payment', r: 1, render: (v) => <span className={v.purchase_due > 0 ? 'neg' : ''}>{inr(v.purchase_due)}</span> },
     { key: 'doc_owner', label: 'Owner document' },
     { key: 'doc_rc', label: 'Registration certificate' },
@@ -81,12 +135,14 @@ export default function Purchase() {
     { key: 'insurance_validity', label: 'Insurance validity', render: (v) => dmy(v.insurance_validity) },
     { key: 'noc', label: 'NOC' },
     { key: 'status', label: 'Status', render: (v) => <Pill v={v.status} /> },
+    { key: 'pay', label: 'Due / challan', render: (v) => (v.purchase_due > 0 || v.challan_due > 0
+      ? <button className="btn small" onClick={(e) => { e.stopPropagation(); setPayFor(v.id); }}>💳 Pay</button> : <span className="muted">clear</span>), excel: (v) => (v.purchase_due > 0 || v.challan_due > 0 ? 'Due' : 'Clear') },
     { key: 'note', label: 'Note' },
   ];
   return (
     <>
-      <ListPage endpoint="vehicles" columns={cols} frozen={4} reload={reload} exportName="purchase" searchPlaceholder="Search stock ID, model, reg no, seller…"
-        filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }]}
+      <ListPage endpoint="vehicles" columns={cols} frozen={1} reload={reload} exportName="purchase" searchPlaceholder="Search stock ID, model, reg no, seller…"
+        filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'payment', label: 'Due payment', options: ['Due', 'Paid'] }, { key: 'challan', label: 'Challan', options: ['Unpaid challan', 'No challan due'] }]}
         boxes={(s) => <Boxes items={[
           { icon: '🛒', label: 'Total purchased', value: s.purchased ?? 0, sub: 'selected dates' },
           { icon: '💸', label: 'Total purchase expense', value: inr(s.total_expense), sub: 'vehicle purchase only' },
@@ -101,7 +157,9 @@ export default function Purchase() {
         onNoteEdit={(v, note) => api(`vehicles/${v.id}`, { method: 'PUT', body: { note } })} />
       {edit && <FormModal title={edit.id ? `Edit purchase · ${edit.stock_code}` : 'Add new purchase'} endpoint="vehicles" id={edit.id} fields={PURCHASE_FIELDS} initial={edit}
         prepare={(f) => Object.fromEntries(KEEP.filter((k) => k in f && !(k === 'status' && f.status === 'Sold')).map((k) => [k, f[k]]))}
+        extra={() => edit.id ? <button className="btn" onClick={() => { setPayFor(edit.id); setEdit(null); }}>💳 Due payment / challan</button> : null}
         onClose={() => setEdit(null)} onSaved={() => setReload((x) => x + 1)} saveLabel="Save purchase" />}
+      {payFor && <PurchasePayments id={payFor} onClose={() => setPayFor(null)} onChanged={() => setReload((x) => x + 1)} />}
     </>
   );
 }
