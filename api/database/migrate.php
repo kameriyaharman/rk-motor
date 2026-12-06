@@ -39,6 +39,8 @@ if (val("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = D
 }
 q("UPDATE name_transfers SET to_status = 'Payment due' WHERE to_status = 'TO payment due'");
 
+q("UPDATE vehicles SET source_from = 'User' WHERE source_from = 'Used'");
+
 // v4: separate Make / Model on vehicles
 if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'model'")) {
     db()->exec('ALTER TABLE vehicles ADD COLUMN model VARCHAR(80) NULL AFTER brand');

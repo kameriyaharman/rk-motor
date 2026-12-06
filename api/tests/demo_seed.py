@@ -54,7 +54,7 @@ for i, (typ, model, colour, price, tag) in enumerate(MODELS):
         'purchase_date': d(age), 'vehicle_type': typ, 'make_model': model, 'colour': colour, 'reg_number': f'WB{random.choice([2, 6, 8, 12, 24, 26])}A{chr(65 + i)}{4000 + i * 377}',
         'reg_year': random.choice([2020, 2021, 2022, 2023]), 'owner_sl': random.choice([1, 1, 2]), 'km_run': random.randint(6000, 32000),
         'engine_no': f'E{random.randint(10000, 99999)}', 'chassis_no': f'C{random.randint(10000, 99999)}', 'fuel': 'Electric' if 'Ather' in model else 'Petrol',
-        'source_from': random.choice(['Broker', 'Owner', 'Exchange', 'Used']), 'seller_name': PEOPLE[(i + 5) % len(PEOPLE)][0], 'seller_phone': phone(i + 40),
+        'source_from': random.choice(['Broker', 'Owner', 'Exchange', 'User']), 'seller_name': PEOPLE[(i + 5) % len(PEOPLE)][0], 'seller_phone': phone(i + 40),
         'vehicle_price': price, 'brokerage': 1000, 'transport': 500, 'other_expenses': random.choice([0, 300, 500]), 'unpaid_challan': random.choice([0, 0, 1500]),
         'paid_cash': cash, 'paid_account': price + 1500 - cash, 'account_id': paid_acc,
         'doc_owner': 'Yes', 'doc_rc': 'Yes', 'doc_tax': random.choice(['Yes', 'No']), 'insurance_validity': (today + dt.timedelta(days=random.randint(60, 400))).isoformat(),
