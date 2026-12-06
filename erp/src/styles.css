@@ -265,3 +265,18 @@ table.grid { border-collapse: separate; border-spacing: 0; width: max-content; m
   .bs { grid-template-columns: 1fr 1fr; }
   .grid th, .grid td { color: #000 !important; background: #fff !important; border-color: #bbb !important; }
 }
+/* Reports print as clean black-on-white, landscape, with the full table (no scroll box) */
+@page rep { size: A4 landscape; margin: 8mm; }
+@media print {
+  .rep-print { page: rep; color: #000 !important; }
+  .rep-print * { color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+  .rep-print .tablewrap { max-height: none !important; overflow: visible !important; border-color: #999 !important; background: #fff !important; }
+  .rep-print .grid { font-size: 9.5px; width: 100%; }
+  .rep-print .grid th, .rep-print .grid td { position: static !important; padding: 3px 5px !important; white-space: nowrap; }
+  .rep-print .grid th { background: #eee !important; }
+  .rep-print .boxes { grid-template-columns: repeat(6, 1fr) !important; }
+  .rep-print .box { height: auto; padding: 6px 8px; }
+  .rep-print .box .val { font-size: 14px; }
+  .rep-print .toolbar, .rep-print .pager, .rep-print button { display: none !important; }
+  .rep-print .neg { color: #b00000 !important; } .rep-print .pos { color: #006400 !important; }
+}

@@ -240,9 +240,9 @@ export default function Report() {
   const [to, setTo] = useState(today());
   const [asOn, setAsOn] = useState(today());
   const typeSelect = <select value={type} onChange={(e) => setType(e.target.value)} className="rep-type">{TYPES.map(([v, l]) => <option key={v} value={v}>Report: {l}</option>)}</select>;
-  if (type === 'monthly') return <MonthlyReport typeSelect={typeSelect} />;
+  if (type === 'monthly') return <div className="rep-print"><PrintHead title="Monthly profit summary" sub="" /><MonthlyReport typeSelect={typeSelect} /></div>;
   return (
-    <>
+    <div className="rep-print">
       <div className="toolbar no-print">
         {typeSelect}
         {type === 'balance-sheet' ? <div className="daterange">As on 📅<input type="date" value={asOn} onChange={(e) => setAsOn(e.target.value)} /></div>
@@ -254,6 +254,6 @@ export default function Report() {
       {type === 'balance-sheet' && <BalanceSheet asOn={asOn} />}
       {type === 'cashflow' && <CashFlow from={from} to={to} />}
       {type === 'party' && <Party />}
-    </>
+    </div>
   );
 }
