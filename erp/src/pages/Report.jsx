@@ -76,12 +76,14 @@ const TABLES = {
     money('receivable', 'Total receivable'), money('received', 'Received'), money('financed', 'Financed'), money('due', 'Payment due'), money('profit', 'Vehicle sale profit')] },
   purchases: { title: 'Purchase report', cols: [{ k: 'stock_code', label: 'Stock ID' }, { k: 'purchase_date', label: 'Date', date: true }, { k: 'vehicle', label: 'Vehicle' }, { k: 'reg_number', label: 'Reg no' }, { k: 'seller', label: 'Seller' }, { k: 'phone', label: 'Phone' },
     money('price', 'Vehicle price'), money('costing', 'Total costing'), money('paid', 'Paid'), money('due', 'Due to seller'), money('challan_due', 'Unpaid challan'), { k: 'status', label: 'Status' }] },
+  parties: { title: 'All parties report (party-wise profit & dues)', cols: [{ k: 'name', label: 'Party name' }, { k: 'phone', label: 'Phone' }, { k: 'bought', label: 'Vehicles bought', num: true }, money('sale_amount', 'Sale amount'), money('receivable_due', 'To receive (due)'), money('profit', 'Vehicle sale profit'),
+    { k: 'sold_to_us', label: 'Vehicles sold to us', num: true }, money('purchase_amount', 'Purchase amount'), money('payable_due', 'To pay (due)')] },
   daybook: { title: 'Day book (all transactions)', cols: [{ k: 'entry_date', label: 'Date', date: true }, { k: 'account', label: 'Cash / bank' }, { k: 'ref', label: 'Ref' }, { k: 'purpose', label: 'Purpose' }, { k: 'source', label: 'From tab' },
     { k: 'in', label: 'Money in', money: true, get: (r) => (r.direction === 'in' ? r.amount : 0) }, { k: 'out', label: 'Money out', money: true, get: (r) => (r.direction === 'out' ? r.amount : 0) }] },
 };
 const TYPES = [
   ['monthly', 'Monthly profit summary'], ['vehicle-profit', 'Vehicle-wise profit (bill wise)'], ['pnl', 'Profit & Loss'], ['balance-sheet', 'Balance sheet'],
-  ['sales', 'Sale report'], ['purchases', 'Purchase report'], ['daybook', 'Day book / all transactions'], ['cashflow', 'Cash flow'], ['party', 'Party statement'],
+  ['sales', 'Sale report'], ['purchases', 'Purchase report'], ['daybook', 'Day book / all transactions'], ['cashflow', 'Cash flow'], ['parties', 'All parties / party-wise profit'], ['party', 'Party statement (one party)'],
 ];
 
 function cell(c, r) {

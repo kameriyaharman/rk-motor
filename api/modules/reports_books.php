@@ -212,3 +212,25 @@ route('GET', 'reports/party', function () {
         'payments' => $pay,
     ];
 });
+
+// All parties: every customer and seller (grouped by phone, else name) with their totals and what is still due.
+route('GET', 'reports/parties', function () {
+    require_admin();
+    [$f, $t] = rep_range();
+    $sales = array_map('sale_calc', rows(SALE_SELECT . ' FROM sales s JOIN vehicles v ON v.id = s.vehicle_id LEFT JOIN finance_partners fp ON fp.id = s.finance_partner_id WHERE s.sale_date BETWEEN ? AND ?', [$f, $t]));
+    $purch = array_map('vehicle_calc', rows(VEHICLE_SELECT . ' FROM vehicles v LEFT JOIN accounts a ON a.id = v.account_id WHERE v.purchase_date BETWEEN ? AND ?', [$f, $t]));
+    $P = [];
+    $key = fn($name, $phone) => trim((string) $phone) !== '' ? 'p' . preg_replace('/\D/', '', (string) $phone) : 'n' . mb_strtolower(trim((string) $name));
+    $blank = fn($name, $phone) => ['name' => $name ?: '—', 'phone' => $phone ?: '', 'bought' => 0, 'sale_amount' => 0, 'receivable_due' => 0, 'profit' => 0, 'sold_to_us' => 0, 'purchase_amount' => 0, 'payable_due' => 0];
+    foreach ($sales as $s) {
+        $k = $key($s['customer_name'], $s['phone']); $P[$k] ??= $blank($s['customer_name'], $s['phone']);
+        $P[$k]['bought']++; $P[$k]['sale_amount'] += $s['total_receivable']; $P[$k]['receivable_due'] += max(0, $s['payment_due']); $P[$k]['profit'] += $s['profit'];
+    }
+    foreach ($purch as $v) {
+        $k = $key($v['seller_name'], $v['seller_phone']); $P[$k] ??= $blank($v['seller_name'], $v['seller_phone']);
+        $P[$k]['sold_to_us']++; $P[$k]['purchase_amount'] += (float) $v['vehicle_price']; $P[$k]['payable_due'] += max(0, $v['purchase_due']);
+    }
+    $rows = array_values($P);
+    usort($rows, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    return ['rows' => $rows, 'totals' => rep_totals($rows, ['bought', 'sale_amount', 'receivable_due', 'profit', 'sold_to_us', 'purchase_amount', 'payable_due'])];
+});
