@@ -39,7 +39,7 @@ function fields(modes, editing, emiCfg, admin = true) {
     { name: 'financed', label: 'Financed amount = calculated', type: 'calc', show: isFin, value: (f) => recv(f) - toNum(f.down_payment) },
     { name: 'tenure', label: 'Tenure (months)', type: 'number', show: isFin },
     { name: 'emi_bk', label: 'EMI by BK method = calculated', type: 'calc', show: (f) => isFin(f) && toNum(f.tenure) > 0, value: (f) => sug(f).emi,
-      hint: (f) => { const r = sug(f); return `Loan + ${emiCfg?.processing ?? 6}% processing + ₹${emiCfg?.insurance ?? 1800} insurance = ${inr(r.financed)}; + ${emiCfg?.rate ?? 14}% yearly flat interest ${inr(r.interest)} = ${inr(r.total)}`; } },
+      hint: (f) => { const r = sug(f); return `Loan + ${emiCfg?.processing ?? 6}% processing + ₹${emiCfg?.insurance ?? 1200} insurance = ${inr(r.financed)}; + ${emiCfg?.rate ?? 14}% yearly flat interest ${inr(r.interest)} = ${inr(r.total)}`; } },
     { name: 'emi', label: 'EMI (as per lender)', type: 'money', show: isFin, hint: 'Leave empty to use the BK method EMI' },
     { name: 'loan_agreement_no', label: 'Loan agreement no', show: isFin },
     { name: 'recv_cash', label: 'Received in cash', type: 'money' },

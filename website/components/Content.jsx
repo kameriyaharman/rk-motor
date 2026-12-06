@@ -29,7 +29,7 @@ export function Hero() {
           <div className="eyebrow h-in" style={{ '--d': '0ms' }}>{h.eyebrow}</div>
           <h1 className="h-in" style={{ '--d': '120ms' }}>{h.title}<br /><em>{h.highlight}</em></h1>
           <p className="lead h-in" style={{ '--d': '240ms' }}>{h.subtitle}</p>
-          <div className="cta h-in" style={{ '--d': '360ms' }}><Link href="/vehicles/" className="btn red shine">Explore vehicles ↗</Link><Link href="/sell-exchange/" className="btn ghost">Sell / exchange your bike</Link><Link href="/contact/?kind=test_ride" className="btn ghost">Book a test ride</Link></div>
+          <div className="cta h-in" style={{ '--d': '360ms' }}><Link href="/vehicles/" className="btn red shine">Explore vehicles ↗</Link><Link href="/sell-exchange/" className="btn ghost">Sell / exchange your bike</Link><Link href="/contact/?kind=test_ride" className="btn ghost">Book a test ride</Link><Link href="/services/#rc-track" className="btn ghost rc-btn"><Ic n="rto" /> Track RC transfer</Link></div>
         </div>
         <HeroBike />
       </div>

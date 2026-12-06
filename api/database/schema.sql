@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   purchase_date DATE NOT NULL,
   vehicle_type ENUM('Bike','Scooty','Car') NOT NULL,
   brand VARCHAR(40) NULL,
+  model VARCHAR(80) NULL,
   make_model VARCHAR(120) NOT NULL,
   colour VARCHAR(40) NULL,
   reg_number VARCHAR(20) NULL,
@@ -366,5 +367,5 @@ INSERT INTO settings (k, v) VALUES
  ('offer_text','Exchange your old two-wheeler and get an extra bonus on its price.'),
  ('emi_rate','14'),
  ('emi_processing','6'),
- ('emi_insurance','1800'),
+ ('emi_insurance','1200'),
  ('invoice_next','SI/26/001');

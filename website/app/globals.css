@@ -288,3 +288,5 @@ select:focus, input:focus, textarea:focus { border-color: var(--red); }
 .emi-break { font-size: 13px; margin: -4px 0 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; }
 .emi-break div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; color: #cfcfd8; }
 .emi-break div.sum { border-top: 1px solid var(--line); margin-top: 2px; padding-top: 6px; color: #fff; }
+.hero .cta .rc-btn { border-color: var(--red, #e10600); }
+#rc-track { scroll-margin-top: 90px; }

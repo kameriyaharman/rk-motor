@@ -65,10 +65,10 @@ export function Field({ f, form, set, onLookup }) {
   const common = { value: v ?? '', readOnly: ro || f.auto, placeholder: f.placeholder, onChange: (e) => set(f.name, e.target.value) };
   switch (f.type) {
     case 'select':
-      input = ro || f.auto ? <input {...common} value={toOpts(f.options).find((o) => String(o.value) === String(v))?.label ?? v ?? ''} /> : (
+      input = ro || f.auto ? <input {...common} value={toOpts(typeof f.options === 'function' ? f.options(form) : f.options).find((o) => String(o.value) === String(v))?.label ?? v ?? ''} /> : (
         <select value={v ?? ''} onChange={(e) => set(f.name, e.target.value)}>
           <option value="">{f.placeholder || '— select —'}</option>
-          {toOpts(f.options).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {toOpts(typeof f.options === 'function' ? f.options(form) : f.options).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
       break;

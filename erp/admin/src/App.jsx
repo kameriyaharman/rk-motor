@@ -36,7 +36,7 @@ const SETTINGS = [
   ['Contact', [['phone', 'Phone (shown on website)'], ['whatsapp', 'WhatsApp number with 91 (e.g. 918436325990)'], ['whatsapp_link', 'WhatsApp business link (wa.me/message/…)'], ['email', 'Email'], ['address', 'Address', 'area'], ['timings', 'Timings']]],
   ['Social & map', [['facebook', 'Facebook page link'], ['youtube', 'YouTube channel link'], ['map_link', 'Google Maps location link'], ['map_embed', 'Google Maps embed link (optional, iframe src)']]],
   ['Offer banner & numbers', [['offer_title', 'Offer title (empty = hide banner)'], ['offer_text', 'Offer text', 'area'], ['stat_delivered', 'Vehicles delivered (e.g. 1800+)'], ['stat_rc_days', 'RC transfer days']]],
-  ['EMI calculator (BK Motors method)', [['emi_processing', 'Processing fee % of loan (e.g. 6)'], ['emi_insurance', 'Body insurance ₹ flat (e.g. 1800)'], ['emi_rate', 'Interest % per year, flat (e.g. 14)']]],
+  ['EMI calculator (BK Motors method)', [['emi_processing', 'Processing fee % of loan (e.g. 6)'], ['emi_insurance', 'Body insurance ₹ flat (e.g. 1200)'], ['emi_rate', 'Interest % per year, flat (e.g. 14)']]],
 ];
 
 /* ---------------- field renderers ---------------- */

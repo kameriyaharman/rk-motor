@@ -75,7 +75,7 @@ route('GET', 'public/vehicles', function () {
         'rows' => array_map('public_vehicle', $list), 'total' => $total, 'page' => $page, 'per_page' => $per,
         'facets' => [
             'types' => rows("SELECT vehicle_type name, COUNT(*) n $base GROUP BY vehicle_type"),
-            'brands' => rows("SELECT brand name, COUNT(*) n $base AND brand IS NOT NULL GROUP BY brand ORDER BY n DESC"),
+            'brands' => public_brands(rows("SELECT brand name, COUNT(*) n $base AND brand IS NOT NULL GROUP BY brand ORDER BY n DESC")),
             'price' => row("SELECT MIN(tag_price) min, MAX(tag_price) max $base"),
         ],
     ];
@@ -145,3 +145,12 @@ route('GET', 'public/gallery', function () {
     return array_map(fn($g) => ['id' => (int) $g['id'], 'category' => $g['category'], 'url' => upload_url($g['path']), 'video_url' => $g['video_url'], 'caption' => $g['caption']],
         rows('SELECT * FROM gallery ORDER BY sort_order, id DESC LIMIT 200'));
 });
+
+/** Brand filter on the website: brands in stock first (with counts), then the popular two-wheeler makes so the list is never empty. */
+function public_brands(array $inStock): array {
+    $have = array_column($inStock, 'name');
+    foreach (['Hero', 'Honda', 'Bajaj', 'TVS', 'Yamaha', 'Suzuki', 'Royal Enfield', 'KTM', 'Jawa', 'Ather', 'Ola Electric', 'Vespa'] as $b) {
+        if (!in_array($b, $have, true)) $inStock[] = ['name' => $b, 'n' => 0];
+    }
+    return array_map(fn($r) => ['name' => $r['name'], 'n' => (int) $r['n']], $inStock);
+}

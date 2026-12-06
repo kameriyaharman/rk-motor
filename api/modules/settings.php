@@ -9,7 +9,7 @@ route('GET', 'meta', function () {
         'finance_partners' => rows('SELECT id, name FROM finance_partners WHERE active = 1 ORDER BY id'),
         'options' => OPTIONS,
         'business' => ['business_name' => setting('business_name', 'BK Motors'), 'address' => setting('address', ''), 'phone' => setting('phone', '')],
-        'emi' => ['rate' => (float) setting('emi_rate', 14), 'processing' => (float) setting('emi_processing', 6), 'insurance' => (float) setting('emi_insurance', 1800)],
+        'emi' => ['rate' => (float) setting('emi_rate', 14), 'processing' => (float) setting('emi_processing', 6), 'insurance' => (float) setting('emi_insurance', 1200)],
     ];
 });
 
@@ -28,6 +28,13 @@ const OPTIONS = [
     'repair_status' => ['Paid', 'Due', 'Hold'],
     'disbursement_status' => ['Pending', 'Completed'],
     'nt_job' => ['TO/CASH', 'TO/HPT/CASH', 'TO/HPT/HPA', 'TO/HPA'],
+    // Make (brand) dropdown in Purchase — two-wheelers for Bike/Scooty, car makers for Car. Model is typed.
+    'make_2w' => ['Hero', 'Honda', 'Bajaj', 'TVS', 'Yamaha', 'Suzuki', 'Royal Enfield', 'KTM', 'Jawa', 'Yezdi', 'BSA', 'Kawasaki', 'Harley-Davidson',
+        'Triumph', 'Benelli', 'Husqvarna', 'Aprilia', 'Vespa', 'Piaggio', 'Mahindra', 'BMW Motorrad', 'Ducati', 'CFMoto', 'Keeway', 'Moto Morini', 'Hyosung',
+        'Ather', 'Ola Electric', 'Okinawa', 'Ampere', 'Hero Electric', 'Revolt', 'Simple Energy', 'Ultraviolette', 'Bounce', 'Pure EV', 'Kinetic Green',
+        'Kinetic', 'LML', 'Yo Electric', 'Tork', 'Matter', 'Oben', 'River', 'Quantum', 'Joy e-bike', 'Other'],
+    'make_car' => ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Honda', 'Toyota', 'Kia', 'Renault', 'Nissan', 'Ford', 'Volkswagen', 'Skoda', 'MG',
+        'Chevrolet', 'Fiat', 'Datsun', 'Jeep', 'Citroen', 'BYD', 'Mercedes-Benz', 'BMW', 'Audi', 'Volvo', 'Other'],
     'nt_status' => ['Payment due', 'Processing', 'Submitted', 'Challan', 'Completed', 'Pending'],
     'nt_payment_status' => ['TO payment due', 'Pending', 'Completed'],
     'insurance_type' => ['Comprehensive', 'Third party', 'Zero dep'],

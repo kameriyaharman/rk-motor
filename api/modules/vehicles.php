@@ -52,6 +52,7 @@ function vehicle_fields(array $b, bool $creating): array {
         'purchase_date' => fn($x) => (($d = date_or_null($x)) ?? fail('Purchase date is required')) > date('Y-m-d') ? fail('Purchase date cannot be in the future') : $d,
         'vehicle_type' => fn($x) => one_of($x, $o['vehicle_type'], 'Vehicle type', false),
         'brand' => 'str_or_null',
+        'model' => 'str_or_null',
         'make_model' => fn($x) => str_or_null($x) ?? fail('Make & model is required'),
         'colour' => 'str_or_null',
         'reg_number' => fn($x) => ($x = str_or_null($x)) ? strtoupper(preg_replace('/\s+/', '', $x)) : null,
@@ -77,11 +78,18 @@ function vehicle_fields(array $b, bool $creating): array {
     ];
     foreach ($map as $k => $fn) {
         if (array_key_exists($k, $b)) $d[$k] = $fn($b[$k]);
-        elseif ($creating && in_array($k, ['purchase_date', 'vehicle_type', 'make_model'], true)) $d[$k] = $fn(null);
+        elseif ($creating && in_array($k, ['purchase_date', 'vehicle_type'], true)) $d[$k] = $fn(null);
+    }
+    // Purchase form sends Make (dropdown) + Model (typed); "Make & model" is built from them for every list, print and the website.
+    if (array_key_exists('model', $b)) {
+        if (empty($d['brand'])) fail('Choose the make (brand)');
+        if (empty($d['model'])) fail('Model is required');
+        $d['make_model'] = $d['brand'] === 'Other' ? $d['model'] : $d['brand'] . ' ' . $d['model'];
     }
     if (isset($d['brand']) === false && isset($d['make_model']) && !array_key_exists('brand', $b)) {
         $d['brand'] = guess_brand($d['make_model']);
     }
+    if ($creating && empty($d['make_model'])) fail('Make & model is required');
     if (($d['paid_account'] ?? 0) > 0 && empty($d['account_id']) && !array_key_exists('account_id', $b)) fail('Choose the account the payment was made from');
     return $d;
 }

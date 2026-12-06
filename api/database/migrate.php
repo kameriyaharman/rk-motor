@@ -15,7 +15,12 @@ if (!val("SHOW TABLES LIKE 'users'")) {
 try { db()->exec("ALTER TABLE users MODIFY role ENUM('admin','staff','website') NOT NULL DEFAULT 'staff'"); } catch (Throwable $e) { fwrite(STDERR, $e->getMessage() . "\n"); }
 
 // BK Motors EMI method (processing % + flat body insurance + flat yearly interest)
-q("INSERT IGNORE INTO settings (k, v) VALUES ('emi_processing', '6'), ('emi_insurance', '1800')");
+q("INSERT IGNORE INTO settings (k, v) VALUES ('emi_processing', '6'), ('emi_insurance', '1200')");
+// Owner asked (06-Dec-2026) for body insurance ₹1,200 — applied once; later edits in Website Admin stay.
+if (!setting('emi_ins_1200_done', '')) {
+    q("UPDATE settings SET v = '1200' WHERE k = 'emi_insurance'");
+    q("INSERT INTO settings (k, v) VALUES ('emi_ins_1200_done', '1') ON DUPLICATE KEY UPDATE v = '1'");
+}
 q("UPDATE settings SET v = '14' WHERE k = 'emi_rate' AND v = '18'");
 
 // v3: purchase due / challan payments, SI/YY/NNN invoice numbers, new name-transfer statuses
@@ -33,6 +38,12 @@ if (val("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = D
     echo "invoice numbers converted to SI/YY/NNN\n";
 }
 q("UPDATE name_transfers SET to_status = 'Payment due' WHERE to_status = 'TO payment due'");
+
+// v4: separate Make / Model on vehicles
+if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'model'")) {
+    db()->exec('ALTER TABLE vehicles ADD COLUMN model VARCHAR(80) NULL AFTER brand');
+    q("UPDATE vehicles SET model = TRIM(IF(brand IS NOT NULL AND make_model LIKE CONCAT(brand, '%'), SUBSTRING(make_model, CHAR_LENGTH(brand) + 1), make_model))");
+}
 
 // One-time "fresh start" requested by the owner: set BKM_RESET_DATA to a new value to wipe entries once.
 $reset = getenv('BKM_RESET_DATA');

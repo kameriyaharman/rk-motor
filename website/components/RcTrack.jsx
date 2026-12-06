@@ -13,7 +13,7 @@ export default function RcTrack() {
     try { setR(await get('public/rc-track', { reg, phone })); } catch (x) { setErr(x.message); }
   };
   return (
-    <div className="card">
+    <div className="card" id="rc-track">
       <h4>Track your RC transfer</h4>
       <form onSubmit={go} className="form"><div className="fg">
         <label><span>Registration number</span><input value={reg} onChange={(e) => setReg(e.target.value.toUpperCase())} placeholder="WB24AB7781" required /></label>
