@@ -41,3 +41,18 @@ function login(string $username, string $password): array {
     q('DELETE FROM sessions WHERE expires_at < NOW()');
     return ['token' => $token, 'user' => ['id' => $u['id'], 'name' => $u['name'], 'role' => $u['role'], 'staff_id' => $u['staff_id'], 'username' => $u['username']]];
 }
+
+/**
+ * Staff keep their own private notes on Stock, Sales and Name Transfer rows — they never see the admin's note,
+ * and each staff login sees only what they wrote. Admin rows are untouched.
+ */
+function apply_my_notes(string $entity, array $rows): array {
+    if (is_admin() || !$rows) return $rows;
+    $u = current_user();
+    $ids = array_map(fn($r) => (int) $r['id'], $rows);
+    $mine = [];
+    foreach (rows('SELECT entity_id, note FROM user_notes WHERE user_id = ? AND entity = ? AND entity_id IN (' . implode(',', $ids) . ')', [$u['id'], $entity]) as $n) $mine[(int) $n['entity_id']] = $n['note'];
+    foreach ($rows as &$r) $r['note'] = $mine[(int) $r['id']] ?? null;
+    return $rows;
+}
+

@@ -121,7 +121,7 @@ route('GET', 'vehicles', function () {
     if ($fc === 'Unpaid challan') $w .= " AND v.unpaid_challan - $CH_PAID > 0"; elseif ($fc === 'No challan due') $w .= " AND v.unpaid_challan - $CH_PAID <= 0";
     $w .= search_filter(['v.stock_code', 'v.make_model', 'v.reg_number', 'v.seller_name', 'v.colour'], $p);
     $res = paged(VEHICLE_SELECT, $w, $p, 'v.purchase_date DESC, v.id DESC');
-    $res['rows'] = array_map(fn($r) => strip_for_staff(vehicle_calc($r), VEHICLE_HIDDEN), $res['rows']);
+    $res['rows'] = apply_my_notes('vehicle', array_map(fn($r) => strip_for_staff(vehicle_calc($r), VEHICLE_HIDDEN), $res['rows']));
 
     // Summary boxes
     if (qs('view') === 'stock') {
@@ -135,6 +135,12 @@ route('GET', 'vehicles', function () {
             COALESCE(SUM(vehicle_price + brokerage + transport + other_expenses),0) total_expense,
             COALESCE(SUM(paid_cash),0) cash_expense, COALESCE(SUM(paid_account),0) account_expense,
             0 due FROM vehicles WHERE 1 $dw", $pp);
+        // Later due payments (Pay button) count in the cash / A/C boxes of the vehicle's purchase dates too.
+        $later = rows("SELECT a.type, COALESCE(SUM(pp.amount),0) amt FROM purchase_payments pp JOIN accounts a ON a.id = pp.account_id
+            JOIN vehicles v ON v.id = pp.vehicle_id WHERE pp.kind = 'due' " . str_replace('purchase_date', 'v.purchase_date', $dw) . " GROUP BY a.type", $pp);
+        foreach ($later as $l) $res['summary'][$l['type'] === 'cash' ? 'cash_expense' : 'account_expense'] += (float) $l['amt'];
+        $res['summary']['cash_expense'] = (float) $res['summary']['cash_expense'];
+        $res['summary']['account_expense'] = (float) $res['summary']['account_expense'];
         $res['summary']['due_all'] = (float) val("SELECT COALESCE(SUM(GREATEST($DUE, 0)),0) FROM vehicles v");
         $res['summary']['unpaid_challan'] = (float) val("SELECT COALESCE(SUM(GREATEST(v.unpaid_challan - $CH_PAID, 0)),0) FROM vehicles v");
     }
@@ -226,19 +232,25 @@ route('DELETE', 'vehicles/{id}/payments/{pid}', function ($a) {
     return ['ok' => true];
 });
 
-// Photos for the website (multipart field "photos[]")
+// Photos for the website (multipart field "photos[]") — admin, website admin and staff can upload.
+function require_photo_access(): array {
+    $u = require_login();
+    if (!in_array($u['role'], ['admin', 'website', 'staff'], true)) fail('Not allowed', 403);
+    return $u;
+}
+
 route('POST', 'vehicles/{id}/photos', function ($a) {
-    require_web();
+    require_photo_access();
     $v = vehicle_by_id((int) $a['id']);
     $new = save_uploads('photos', 'vehicles', 12);
     if (!$new) fail('Choose at least one photo');
     $all = array_slice(array_merge($v['photos'], $new), 0, 15);
     update('vehicles', $v['id'], ['photos' => json_encode($all)]);
-    return vehicle_by_id($v['id']);
+    return strip_for_staff(vehicle_by_id($v['id']), VEHICLE_HIDDEN);
 });
 
 route('PUT', 'vehicles/{id}/photos', function ($a) { // reorder / remove: {photos: [...paths]}
-    require_web();
+    require_photo_access();
     $v = vehicle_by_id((int) $a['id']);
     $keep = array_values(array_intersect((array) (body()['photos'] ?? []), $v['photos']));
     foreach (array_diff($v['photos'], $keep) as $gone) {
@@ -246,5 +258,5 @@ route('PUT', 'vehicles/{id}/photos', function ($a) { // reorder / remove: {photo
         if (str_starts_with($gone, 'uploads/vehicles/') && is_file($f)) @unlink($f);
     }
     update('vehicles', $v['id'], ['photos' => json_encode($keep)]);
-    return vehicle_by_id($v['id']);
+    return strip_for_staff(vehicle_by_id($v['id']), VEHICLE_HIDDEN);
 });

@@ -3,7 +3,7 @@ import { api } from '../api';
 import ListPage from '../components/ListPage';
 import { FormModal } from '../components/Form';
 import { Boxes, Pill, useApp } from '../components/ui';
-import { inr, dmy, today, toNum } from '../format';
+import { inr, dmy, today, toNum, profitCls } from '../format';
 
 // Shared vehicle block: BK Motors stock (auto from sale) or Outside vehicle (manual).
 const out = (f) => !!f.outside;
@@ -87,7 +87,8 @@ function ServicePage({ endpoint, kind, customerLabel, title, fields, keys, cols,
       <ListPage endpoint={endpoint} columns={[...VEH_COLS(customerLabel), ...cols].filter((c) => admin || c.key !== 'profit')} reload={reload} exportName={exportName} filters={filters}
         boxes={boxes}
         searchPlaceholder="Search stock ID, customer, reg no…" addLabel={addLabel} onAdd={admin ? () => setEdit({ outside: false }) : undefined} onRowClick={admin ? open : undefined}
-        noteTitle={(r) => r.stock_code} onNoteEdit={admin ? (r, note) => api(`${endpoint}/${r.id}`, { method: 'PUT', body: { note } }) : undefined} />
+        noteTitle={(r) => r.stock_code} onNoteEdit={admin ? (r, note) => api(`${endpoint}/${r.id}`, { method: 'PUT', body: { note } })
+          : endpoint === 'name-transfers' ? (r, note) => api(`my-notes/name_transfer/${r.id}`, { method: 'PUT', body: { note } }) : undefined} />
       {edit && <FormModal title={(edit.id ? 'Edit ' : 'Add new ') + title} endpoint={endpoint} id={edit.id} initial={edit}
         fields={[...VEHICLE_FIELDS(customerLabel), ...fields]} onLookup={lookupFill(kind)}
         top={(f, setF) => <ModeSwitch form={f} setForm={setF} disabled={!!edit.id && !edit.is_outside} />}
@@ -103,7 +104,7 @@ export function Finance() {
       { section: 'Finance', name: 'finance_partner_id', label: 'Financed with', type: 'select', options: 'partners', readonly: (f) => !f.outside },
       { name: 'financed_amount', label: 'Financed amount', type: 'money', readonly: (f) => !f.outside, hint: (f) => (f.outside ? '' : 'From the sale') },
       { name: 'disbursement_amount', label: 'Disbursement amount', type: 'money' },
-      { name: 'profit', label: 'Finance profit = calculated', type: 'calc', value: (f) => (f.status === 'Completed' ? toNum(f.disbursement_amount) - toNum(f.financed_amount) : 0), hint: 'Counted once disbursement is Completed' },
+      { name: 'profit', label: 'Finance profit = calculated', type: 'calc', hl: 'profit', value: (f) => (f.status === 'Completed' ? toNum(f.disbursement_amount) - toNum(f.financed_amount) : 0), hint: 'Counted once disbursement is Completed' },
       { name: 'status', label: 'Disbursement status', type: 'select', options: 'disbursement_status' },
       { name: 'disbursement_date', label: 'Disbursement date', type: 'date' },
       { name: 'account_id', label: 'Disbursed to bank', type: 'select', options: 'banks' },
@@ -113,7 +114,7 @@ export function Finance() {
       { key: 'finance_partner', label: 'Financed with' },
       { key: 'financed_amount', label: 'Financed amount', r: 1, render: (r) => inr(r.financed_amount) },
       { key: 'disbursement_amount', label: 'Disbursement amount', r: 1, render: (r) => inr(r.disbursement_amount) },
-      { key: 'profit', label: 'Finance profit', r: 1, render: (r) => (r.status === 'Completed' ? <b>{inr(r.profit)}</b> : <span className="muted">after disbursement</span>) },
+      { key: 'profit', label: 'Finance profit', r: 1, render: (r) => (r.status === 'Completed' ? <span className={profitCls(r.profit)}>{inr(r.profit)}</span> : <span className="muted">after disbursement</span>) },
       { key: 'status', label: 'Disbursement status', render: (r) => <Pill v={r.status} /> },
       { key: 'disbursement_date', label: 'Disbursement date', render: (r) => dmy(r.disbursement_date) },
       { key: 'account_name', label: 'Disbursed to bank' },
@@ -144,7 +145,7 @@ export function NameTransfer() {
       { name: 'agent_payment', label: 'Agent payment amount', type: 'money' },
       { name: 'payment_status', label: 'Payment status', type: 'select', options: 'nt_payment_status' },
       { name: 'paid_from_account_id', label: 'Paid from', type: 'select', options: 'accounts' },
-      { name: 'profit', label: 'Profit amount = calculated', type: 'calc', value: (f) => toNum(f.billing_amount) - toNum(f.agent_payment) },
+      { name: 'profit', label: 'Profit amount = calculated', type: 'calc', hl: 'profit', value: (f) => toNum(f.billing_amount) - toNum(f.agent_payment) },
       { name: 'note', label: 'Note', type: 'textarea' },
     ]}
     cols={[
@@ -157,7 +158,7 @@ export function NameTransfer() {
       { key: 'agent_payment', label: 'Agent payment amount', r: 1, render: (r) => inr(r.agent_payment) },
       { key: 'payment_status', label: 'Payment status', render: (r) => <Pill v={r.payment_status} /> },
       { key: 'paid_from_name', label: 'Paid from' },
-      { key: 'profit', label: 'Profit amount', r: 1, render: (r) => <b>{inr(r.profit)}</b> },
+      { key: 'profit', label: 'Profit amount', r: 1, render: (r) => <span className={profitCls(r.profit)}>{inr(r.profit)}</span> },
       { key: 'note', label: 'Note' },
     ]}
     filters={[{ key: 'to_status', label: 'TO status', options: 'nt_status' }, { key: 'payment_status', label: 'Payment status', options: 'nt_payment_status' }]}
@@ -180,7 +181,7 @@ export function Insurance() {
       { name: 'agent_payment', label: 'Agent payment', type: 'money' },
       { name: 'paid_from_account_id', label: 'Paid from', type: 'select', options: 'accounts' },
       { name: 'payment_status', label: 'Payment status', type: 'select', options: 'insurance_payment_status' },
-      { name: 'profit', label: 'Profit amount = calculated', type: 'calc', value: (f) => toNum(f.billing_amount) - toNum(f.agent_payment) },
+      { name: 'profit', label: 'Profit amount = calculated', type: 'calc', hl: 'profit', value: (f) => toNum(f.billing_amount) - toNum(f.agent_payment) },
       { name: 'note', label: 'Note', type: 'textarea' },
     ]}
     cols={[
@@ -192,7 +193,7 @@ export function Insurance() {
       { key: 'agent_payment', label: 'Agent payment', r: 1, render: (r) => inr(r.agent_payment) },
       { key: 'paid_from_name', label: 'Paid from' },
       { key: 'payment_status', label: 'Payment status', render: (r) => <Pill v={r.payment_status} /> },
-      { key: 'profit', label: 'Profit amount', r: 1, render: (r) => <b>{inr(r.profit)}</b> },
+      { key: 'profit', label: 'Profit amount', r: 1, render: (r) => <span className={profitCls(r.profit)}>{inr(r.profit)}</span> },
       { key: 'note', label: 'Note' },
     ]}
     filters={[{ key: 'status', label: 'Status', options: 'insurance_status' }, { key: 'payment_status', label: 'Payment status', options: 'insurance_payment_status' }]}

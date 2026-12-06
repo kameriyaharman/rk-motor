@@ -45,7 +45,7 @@ function repair_check(int $id): void {
 }
 
 route('GET', 'repairs', function () {
-    require_staff();
+    require_admin();
     $p = [];
     $w = 'FROM repairs r JOIN vehicles v ON v.id = r.vehicle_id LEFT JOIN accounts a ON a.id = r.account_id WHERE 1';
     $w .= date_range('r.repair_date', $p);
@@ -67,7 +67,7 @@ route('GET', 'repairs', function () {
 });
 
 route('POST', 'repairs', function () {
-    require_staff();
+    require_admin();
     $id = insert('repairs', repair_fields(body(), true));
     repair_check($id);
     repair_sync_ledger($id);
@@ -75,7 +75,7 @@ route('POST', 'repairs', function () {
 });
 
 route('PUT', 'repairs/{id}', function ($a) {
-    require_staff();
+    require_admin();
     $id = (int) $a['id'];
     if (!val('SELECT id FROM repairs WHERE id = ?', [$id])) fail('Repair not found', 404);
     update('repairs', $id, repair_fields(body(), false));
@@ -85,7 +85,7 @@ route('PUT', 'repairs/{id}', function ($a) {
 });
 
 route('DELETE', 'repairs/{id}', function ($a) {
-    require_staff();
+    require_admin();
     ledger_clear('repair', (int) $a['id']);
     q('DELETE FROM repairs WHERE id = ?', [(int) $a['id']]);
 });

@@ -27,7 +27,7 @@ function expense_ledger(int $id): void {
 }
 
 route('GET', 'expenses', function () {
-    require_staff();
+    require_admin();
     $p = [];
     $w = 'FROM expenses e JOIN accounts a ON a.id = e.account_id WHERE 1' . date_range('e.expense_date', $p);
     $w .= eq_filter('expense_type', 'e.expense_type', $p);
@@ -43,9 +43,9 @@ route('GET', 'expenses', function () {
         COALESCE(SUM(CASE WHEN a.type = 'bank' THEN e.amount END),0) account FROM expenses e JOIN accounts a ON a.id = e.account_id WHERE 1 $dr", $pp);
     return $res;
 });
-route('POST', 'expenses', function () { require_staff(); $id = insert('expenses', expense_fields(body(), true)); expense_ledger($id); return row('SELECT * FROM expenses WHERE id = ?', [$id]); });
-route('PUT', 'expenses/{id}', function ($a) { require_staff(); $id = (int) $a['id']; update('expenses', $id, expense_fields(body(), false)); expense_ledger($id); return row('SELECT * FROM expenses WHERE id = ?', [$id]); });
-route('DELETE', 'expenses/{id}', function ($a) { require_staff(); ledger_clear('expense', (int) $a['id']); q('DELETE FROM expenses WHERE id = ?', [(int) $a['id']]); });
+route('POST', 'expenses', function () { require_admin(); $id = insert('expenses', expense_fields(body(), true)); expense_ledger($id); return row('SELECT * FROM expenses WHERE id = ?', [$id]); });
+route('PUT', 'expenses/{id}', function ($a) { require_admin(); $id = (int) $a['id']; update('expenses', $id, expense_fields(body(), false)); expense_ledger($id); return row('SELECT * FROM expenses WHERE id = ?', [$id]); });
+route('DELETE', 'expenses/{id}', function ($a) { require_admin(); ledger_clear('expense', (int) $a['id']); q('DELETE FROM expenses WHERE id = ?', [(int) $a['id']]); });
 
 // ---------- Accounts (ledger) ----------
 const SOURCE_LABEL = ['purchase' => 'Purchase', 'repair' => 'Repair', 'sale' => 'Sales', 'sale_payment' => 'Sales', 'finance' => 'Finance',

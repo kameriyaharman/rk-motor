@@ -175,3 +175,14 @@ route('POST', 'reset-data', function () {
     reset_entry_data();
     return ['ok' => true];
 });
+
+// A staff member's own note on a stock / sale / name-transfer row (see apply_my_notes).
+route('PUT', 'my-notes/{entity}/{id}', function ($a) {
+    $u = require_staff();
+    $entity = in_array($a['entity'], ['vehicle', 'sale', 'name_transfer'], true) ? $a['entity'] : fail('Unknown note type');
+    $note = str_or_null(body()['note'] ?? null);
+    if ($note === null) q('DELETE FROM user_notes WHERE user_id = ? AND entity = ? AND entity_id = ?', [$u['id'], $entity, (int) $a['id']]);
+    else q('INSERT INTO user_notes (user_id, entity, entity_id, note) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE note = VALUES(note)', [$u['id'], $entity, (int) $a['id'], $note]);
+    return ['ok' => true, 'note' => $note];
+});
+

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { Boxes, Err, Pill } from '../components/ui';
-import { inr, dmy } from '../format';
+import { inr, dmy, profitCls } from '../format';
 
 export default function Dashboard() {
   const [d, setD] = useState(null);
@@ -43,13 +43,13 @@ export default function Dashboard() {
         </div>
         <div className="card">
           <h4>This month profit split</h4>
-          <div className="kv"><span>Vehicle sale profit</span><b>{inr(m.sale_profit)}</b></div>
-          <div className="kv"><span>Finance profit</span><b>{inr(m.finance_profit)}</b></div>
-          <div className="kv"><span>Insurance profit</span><b>{inr(m.insurance_profit)}</b></div>
-          <div className="kv"><span>Name transfer profit</span><b>{inr(m.nt_profit)}</b></div>
+          <div className="kv"><span>Vehicle sale profit</span><span className={profitCls(m.sale_profit)}>{inr(m.sale_profit)}</span></div>
+          <div className="kv"><span>Finance profit</span><span className={profitCls(m.finance_profit)}>{inr(m.finance_profit)}</span></div>
+          <div className="kv"><span>Insurance profit</span><span className={profitCls(m.insurance_profit)}>{inr(m.insurance_profit)}</span></div>
+          <div className="kv"><span>Name transfer profit</span><span className={profitCls(m.nt_profit)}>{inr(m.nt_profit)}</span></div>
           <div className="kv"><span>Expenses</span><b className="neg">− {inr(m.expenses)}</b></div>
           <div className="kv"><span>Salaries paid</span><b className="neg">− {inr(m.salaries)}</b></div>
-          <div className="kv total"><span>Total profit</span><span>{inr(m.net_profit)}</span></div>
+          <div className="kv total"><span>Total profit</span><span className={profitCls(m.net_profit)}>{inr(m.net_profit)}</span></div>
         </div>
         <div className="card">
           <h4>Payment needs to collect <Link to="/sales" className="muted" style={{ float: 'right', fontSize: 12 }}>Sales →</Link></h4>

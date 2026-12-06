@@ -150,7 +150,7 @@ route('GET', 'sales', function () {
     elseif ($ps === 'Clear') $w .= ' AND ' . SALE_DUE_SQL . ' <= 0';
     $w .= search_filter(['v.stock_code', 's.customer_name', 's.phone', 'v.reg_number', 'v.make_model', 's.invoice_no'], $p);
     $res = paged(SALE_SELECT, $w, $p, 's.sale_date DESC, s.id DESC');
-    $res['rows'] = array_map(fn($r) => strip_for_staff(sale_calc($r), SALE_HIDDEN), $res['rows']);
+    $res['rows'] = apply_my_notes('sale', array_map(fn($r) => strip_for_staff(sale_calc($r), SALE_HIDDEN), $res['rows']));
     [$f, $t] = month_bounds();
     $res['summary'] = row('SELECT COUNT(*) month_total, SUM(finance_partner_id IS NULL) month_cash, SUM(finance_partner_id IS NOT NULL) month_finance FROM sales WHERE sale_date BETWEEN ? AND ?', [$f, $t]);
     $res['summary']['to_collect'] = (float) val('SELECT COALESCE(SUM(d),0) FROM (SELECT ' . SALE_DUE_SQL . ' d FROM sales s) x WHERE d > 0');

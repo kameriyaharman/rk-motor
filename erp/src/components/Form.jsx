@@ -77,7 +77,7 @@ export function Field({ f, form, set, onLookup }) {
     case 'time': input = <input type="time" {...common} />; break;
     case 'number': case 'money': input = <input type="number" inputMode="decimal" step="any" min="0" {...common} />; break;
     case 'phone': input = <input type="tel" inputMode="numeric" maxLength={10} {...common} onChange={(e) => set(f.name, e.target.value.replace(/\D/g, '').slice(0, 10))} />; break;
-    case 'calc': input = <input readOnly className="calc" value={f.money === false ? v : inr(v)} />; break;
+    case 'calc': input = <input readOnly className={'calc' + (f.hl === 'cost' ? ' hl-cost' : f.hl === 'profit' ? (Number(v) < 0 ? ' hl-loss' : ' hl-profit') : '')} value={f.money === false ? v : inr(v)} />; break;
     case 'checkbox': input = <input type="checkbox" checked={!!form[f.name]} onChange={(e) => set(f.name, e.target.checked)} style={{ width: 'auto' }} />; break;
     case 'stock':
       input = <StockInput value={v} readOnly={ro || f.auto} onChange={(x) => set(f.name, x)} onLookup={onLookup} />;

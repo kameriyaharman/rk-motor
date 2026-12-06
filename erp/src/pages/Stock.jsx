@@ -77,10 +77,10 @@ export default function Stock() {
     { key: 'insurance_validity', label: 'Insurance validity', render: (v) => dmy(v.insurance_validity) },
     { key: 'tag_price', label: 'Tag price', r: 1, render: (v) => inr(v.tag_price) },
     { key: 'min_price', label: 'Minimum selling price', r: 1, render: (v) => inr(v.min_price) },
-    admin && { key: 'total_costing', label: 'Total costing', r: 1, render: (v) => inr(v.total_costing) },
+    admin && { key: 'total_costing', label: 'Total costing', r: 1, render: (v) => <span className="hl hl-cost">{inr(v.total_costing)}</span> },
     { key: 'finance_down', label: 'Finance facility (down)', r: 1, render: (v) => (v.finance_down === null ? <span className="muted">Only cash</span> : num(v.finance_down)), excel: (v) => v.finance_down ?? 'Only cash' },
     { key: 'status', label: 'Status', render: (v) => <Pill v={v.status} /> },
-    { key: 'photos', label: 'Website', render: (v) => <button className="btn small" disabled={!admin} onClick={(e) => { e.stopPropagation(); setPhotos(v); }}>📷 {v.photos.length}{v.show_on_website ? '' : ' · hidden'}</button>, excel: (v) => v.photos.length },
+    { key: 'photos', label: 'Website', render: (v) => <button className="btn small" onClick={(e) => { e.stopPropagation(); setPhotos(v); }}>📷 {v.photos.length}{v.show_on_website ? '' : ' · hidden'}</button>, excel: (v) => v.photos.length },
     { key: 'note', label: 'Note' },
   ];
   return (
@@ -96,7 +96,7 @@ export default function Stock() {
           { icon: '✅', label: 'Ready to sell', value: s.ready ?? 0 },
         ]} />}
         onRowClick={admin ? (v) => setEdit(v) : undefined} noteTitle={(v) => v.stock_code}
-        onNoteEdit={admin ? (v, note) => api(`vehicles/${v.id}`, { method: 'PUT', body: { note } }) : undefined} />
+        onNoteEdit={(v, note) => (admin ? api(`vehicles/${v.id}`, { method: 'PUT', body: { note } }) : api(`my-notes/vehicle/${v.id}`, { method: 'PUT', body: { note } }))} />
       {edit && <FormModal title={`Edit stock · ${edit.stock_code}`} endpoint="vehicles" id={edit.id} fields={STOCK_FIELDS}
         initial={{ ...edit, vehicle: `${edit.vehicle_type} · ${edit.make_model}`, total_costing_txt: inr(edit.total_costing), show_on_website: !!Number(edit.show_on_website) }}
         prepare={(f) => ({ tag_price: f.tag_price, min_price: f.min_price, finance_down: f.finance_down, status: edit.status === 'Sold' ? undefined : f.status, insurance_validity: f.insurance_validity, km_run: f.km_run, fuel: f.fuel, show_on_website: f.show_on_website, description: f.description, note: f.note })}

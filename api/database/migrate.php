@@ -41,6 +41,11 @@ q("UPDATE name_transfers SET to_status = 'Payment due' WHERE to_status = 'TO pay
 
 q("UPDATE vehicles SET source_from = 'User' WHERE source_from = 'Used'");
 
+// v5: staff private notes
+db()->exec("CREATE TABLE IF NOT EXISTS user_notes (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, entity VARCHAR(20) NOT NULL,
+  entity_id INT NOT NULL, note TEXT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_note (user_id, entity, entity_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
 // v4: separate Make / Model on vehicles
 if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'model'")) {
     db()->exec('ALTER TABLE vehicles ADD COLUMN model VARCHAR(80) NULL AFTER brand');

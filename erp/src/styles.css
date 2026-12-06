@@ -287,3 +287,12 @@ table.grid { border-collapse: separate; border-spacing: 0; width: max-content; m
 .box .val { line-height: 1.3; padding-bottom: 2px; overflow: visible; text-overflow: clip; }
 .box .sub { line-height: 1.35; padding-top: 4px; }
 @media (max-width: 600px) { .boxes { grid-template-columns: repeat(2, 1fr); } .box { height: auto; min-height: 84px; } }
+
+/* v6: highlighted money — profit green (red when negative), purchase costing amber */
+.hl { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 800; white-space: nowrap; }
+.hl-profit { background: rgba(34,197,94,.16); color: #4ade80; border: 1px solid rgba(74,222,128,.45); }
+.hl-loss { background: rgba(239,68,68,.16); color: #ff6b77; border: 1px solid rgba(255,107,119,.45); }
+.hl-cost { background: rgba(245,158,11,.16); color: #fbbf24; border: 1px solid rgba(251,191,36,.5); }
+input.calc.hl-profit, input.calc.hl-cost, input.calc.hl-loss { border-radius: 10px; font-weight: 800; }
+input.calc.hl-cost { color: #fbbf24 !important; } input.calc.hl-loss { color: #ff6b77 !important; }
+@media print { .hl { background: none !important; border: none !important; padding: 0; } }

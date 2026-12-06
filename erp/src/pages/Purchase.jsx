@@ -32,7 +32,7 @@ export const PURCHASE_FIELDS = [
   { name: 'transport', label: 'Transport', type: 'money' },
   { name: 'repair_cost', label: 'Repair (from Repair tab)', type: 'calc', value: (f) => toNum(f.repair_cost) },
   { name: 'other_expenses', label: 'Other expenses', type: 'money' },
-  { name: 'total_costing', label: 'Total purchase costing = calculated', type: 'calc', value: (f) => base(f) + toNum(f.repair_cost) },
+  { name: 'total_costing', label: 'Total purchase costing = calculated', type: 'calc', hl: 'cost', value: (f) => base(f) + toNum(f.repair_cost) },
   { section: 'Payment', name: 'paid_cash', label: 'Paid in cash', type: 'money' },
   { name: 'paid_account', label: 'Paid from account', type: 'money' },
   { name: 'account_id', label: 'Account', type: 'select', options: 'banks' },
@@ -124,7 +124,7 @@ export default function Purchase() {
     { key: 'transport', label: 'Transport', r: 1, render: (v) => inr(v.transport) },
     { key: 'repair_cost', label: 'Repair (auto)', r: 1, render: (v) => inr(v.repair_cost) },
     { key: 'other_expenses', label: 'Other expenses', r: 1, render: (v) => inr(v.other_expenses) },
-    { key: 'total_costing', label: 'Total purchase costing', r: 1, render: (v) => <b>{inr(v.total_costing)}</b> },
+    { key: 'total_costing', label: 'Total purchase costing', r: 1, render: (v) => <span className="hl hl-cost">{inr(v.total_costing)}</span> },
     { key: 'paid_cash', label: 'Paid in cash', r: 1, render: (v) => inr(v.paid_cash) },
     { key: 'paid_account', label: 'Paid from account', r: 1, render: (v) => inr(v.paid_account) },
     { key: 'account_name', label: 'Account' },
@@ -147,8 +147,8 @@ export default function Purchase() {
         boxes={(s) => <Boxes items={[
           { icon: '🛒', label: 'Total purchased', value: s.purchased ?? 0, sub: 'selected dates' },
           { icon: '💸', label: 'Total purchase expense', value: inr(s.total_expense), sub: 'vehicle purchase only' },
-          { icon: '💵', label: 'Total cash expense', value: inr(s.cash_expense), sub: 'vehicle purchase only' },
-          { icon: '🏛', label: 'Total A/C expense', value: inr(s.account_expense), sub: 'vehicle purchase only' },
+          { icon: '💵', label: 'Total cash expense', value: inr(s.cash_expense), sub: 'incl. due paid later' },
+          { icon: '🏛', label: 'Total A/C expense', value: inr(s.account_expense), sub: 'incl. due paid later' },
           { icon: '⏳', label: 'Amount to be paid (due)', value: inr(s.due_all), sub: 'all purchases' },
           { icon: '🚨', label: 'Total unpaid challan', value: inr(s.unpaid_challan) },
         ]} />}

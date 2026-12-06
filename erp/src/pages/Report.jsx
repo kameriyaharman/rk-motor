@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import writeXlsxFile from 'write-excel-file';
 import { api } from '../api';
 import { Boxes, Err, useApp } from '../components/ui';
-import { inr, today, dmy, monthStart } from '../format';
+import { inr, today, dmy, monthStart, profitCls } from '../format';
 
 const sixMonthsAgo = () => { const d = new Date(); d.setMonth(d.getMonth() - 5, 1); return d.toISOString().slice(0, 8) + '01'; };
 const COLS = [
@@ -52,7 +52,7 @@ function MonthlyReport({ typeSelect }) {
           <table className="grid">
             <thead><tr>{COLS.map(([k, l], i) => <th key={k} className={(i ? 'r ' : '') + (i === 0 ? 'frozen last' : '')}>{l}</th>)}</tr></thead>
             <tbody>
-              {d.months.map((m) => <tr key={m.month}>{COLS.map(([k], i) => <td key={k} className={(i ? 'r ' : '') + (i === 0 ? 'frozen last' : '')}>{k === 'label' ? m.label : ['sold', 'financed'].includes(k) ? m[k] : k === 'net_profit' ? <b>{inr(m[k])}</b> : inr(m[k])}</td>)}</tr>)}
+              {d.months.map((m) => <tr key={m.month}>{COLS.map(([k], i) => <td key={k} className={(i ? 'r ' : '') + (i === 0 ? 'frozen last' : '')}>{k === 'label' ? m.label : ['sold', 'financed'].includes(k) ? m[k] : /profit/.test(k) ? <span className={profitCls(m[k])}>{inr(m[k])}</span> : inr(m[k])}</td>)}</tr>)}
               <tr>{COLS.map(([k], i) => <td key={k} className={(i ? 'r ' : '') + (i === 0 ? 'frozen last' : '')}><b>{k === 'label' ? 'Total' : ['sold', 'financed'].includes(k) ? t[k] : inr(t[k])}</b></td>)}</tr>
             </tbody>
           </table>
@@ -88,6 +88,8 @@ const TYPES = [
 
 function cell(c, r) {
   const v = c.get ? c.get(r) : r[c.k];
+  if (c.money && /profit/.test(c.k)) return <span className={profitCls(v)}>{inr(v)}</span>;
+  if (c.money && /costing/.test(c.k)) return <span className="hl hl-cost">{inr(v)}</span>;
   if (c.money) return inr(v);
   if (c.date) return dmy(v);
   return v ?? '—';

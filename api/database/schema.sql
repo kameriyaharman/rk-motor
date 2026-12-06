@@ -176,6 +176,17 @@ CREATE TABLE IF NOT EXISTS sale_payments (
   INDEX (sale_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Staff's own private notes on rows (stock / sale / name transfer)
+CREATE TABLE IF NOT EXISTS user_notes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  entity VARCHAR(20) NOT NULL,
+  entity_id INT NOT NULL,
+  note TEXT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_note (user_id, entity, entity_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Purchase-side payments made later: balance to the seller ('due') or paying off the vehicle's unpaid challan ('challan').
 CREATE TABLE IF NOT EXISTS purchase_payments (
   id INT AUTO_INCREMENT PRIMARY KEY,

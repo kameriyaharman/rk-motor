@@ -33,6 +33,9 @@ export function inWords(amount) {
 }
 
 // BK Motors EMI method: (loan + processing % + flat body insurance) + flat yearly interest, ÷ months, rounded up.
+/** CSS class for a highlighted profit figure. */
+export const profitCls = (n) => 'hl ' + (Number(n) < 0 ? 'hl-loss' : 'hl-profit');
+
 export function bkEmi(loan, months, e = {}) {
   const proc = Number(e.processing ?? 6), ins = Number(e.insurance ?? 1200), rate = Number(e.rate ?? 14);
   loan = Math.max(0, Math.round(Number(loan) || 0)); months = Number(months) || 0;

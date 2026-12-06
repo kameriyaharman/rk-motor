@@ -165,6 +165,7 @@ foreach (array_keys(SVC) as $key) {
         $w .= search_filter(['v.stock_code', 's.customer_name', 'x.o_customer', 'v.reg_number', 'x.o_reg_no', 'v.make_model', 'x.o_model'], $p);
         $res = paged('SELECT x.*, ' . SVC_VEHICLE_COLS . $extra, $w, $p, 'COALESCE(s.sale_date, x.entry_date) DESC, x.id DESC');
         $res['rows'] = array_map(fn($r) => strip_for_staff(svc_calc($key, $r), ['profit']), $res['rows']);
+        if ($key === 'name-transfers') $res['rows'] = apply_my_notes('name_transfer', $res['rows']);
         $res['summary'] = strip_for_staff(svc_summary($key), ['month_profit']);
         return $res;
     });
