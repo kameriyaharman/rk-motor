@@ -280,3 +280,10 @@ table.grid { border-collapse: separate; border-spacing: 0; width: max-content; m
   .rep-print .toolbar, .rep-print .pager, .rep-print button { display: none !important; }
   .rep-print .neg { color: #b00000 !important; } .rep-print .pos { color: #006400 !important; }
 }
+/* v5: boxes grow with their text — labels can wrap to 2 lines, figures never get cut */
+.boxes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.box { height: auto; min-height: 92px; }
+.box .lbl { line-height: 1.35; }
+.box .val { line-height: 1.3; padding-bottom: 2px; overflow: visible; text-overflow: clip; }
+.box .sub { line-height: 1.35; padding-top: 4px; }
+@media (max-width: 600px) { .boxes { grid-template-columns: repeat(2, 1fr); } .box { height: auto; min-height: 84px; } }
