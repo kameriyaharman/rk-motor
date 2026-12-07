@@ -205,7 +205,7 @@ route('DELETE', 'vehicles/{id}', function ($a) {
 route('GET', 'vehicles/{id}/payments', function ($a) {
     require_admin();
     $v = vehicle_by_id((int) $a['id']);
-    $v['payments'] = rows("SELECT pp.*, COALESCE(a.name, 'Waived off (no payment)') account_name, pp.account_id IS NULL waived FROM purchase_payments pp LEFT JOIN accounts a ON a.id = pp.account_id WHERE pp.vehicle_id = ? ORDER BY pp.pay_date, pp.id", [$v['id']]);
+    $v['payments'] = rows("SELECT pp.*, COALESCE(a.name, 'Wiped off (no payment)') account_name, pp.account_id IS NULL waived FROM purchase_payments pp LEFT JOIN accounts a ON a.id = pp.account_id WHERE pp.vehicle_id = ? ORDER BY pp.pay_date, pp.id", [$v['id']]);
     return $v;
 });
 
