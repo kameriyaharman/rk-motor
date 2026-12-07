@@ -51,6 +51,8 @@ try {
     fail('Not found', 404);
 } catch (HttpError $e) {
     if (db_started() && db()->inTransaction()) db()->rollBack();
+    // Log refused requests (not the body) so problems users hit can be traced in the server logs.
+    if (($e->getCode() ?: 400) !== 401) error_log('[BKM] ' . ($_SERVER['REQUEST_METHOD'] ?? '') . ' ' . ($_SERVER['REQUEST_URI'] ?? '') . ' → ' . ($e->getCode() ?: 400) . ' ' . $e->getMessage());
     json_out(['error' => $e->getMessage()], $e->getCode() ?: 400);
 } catch (Throwable $e) {
     if (db_started() && db()->inTransaction()) db()->rollBack();

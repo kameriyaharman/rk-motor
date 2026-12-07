@@ -56,10 +56,12 @@ function PurchasePayments({ id, onClose, onChanged }) {
   const load = () => api(`vehicles/${id}/payments`).then((r) => { setV(r); setPay((p) => ({ ...p, kind: r.purchase_due > 0 ? 'due' : 'challan', account_id: p.account_id || cashId })); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, [id]);
   if (!v) return <Modal title="Payments" onClose={onClose}><Err msg={err} />Loading…</Modal>;
-  const left = pay.kind === 'due' ? v.purchase_due : v.challan_due;
+  // Only offer what is actually due; if the remembered choice is no longer due, use the other one.
+  const kind = pay.kind === 'due' ? (v.purchase_due > 0 ? 'due' : 'challan') : (v.challan_due > 0 ? 'challan' : 'due');
+  const left = kind === 'due' ? v.purchase_due : v.challan_due;
   const add = async () => {
     setErr('');
-    try { await api(`vehicles/${id}/payments`, { method: 'POST', body: pay }); setPay({ ...pay, amount: '', note: '' }); load(); onChanged(); } catch (e) { setErr(e.message); }
+    try { await api(`vehicles/${id}/payments`, { method: 'POST', body: { ...pay, kind } }); setPay({ ...pay, amount: '', note: '' }); load(); onChanged(); } catch (e) { setErr(e.message); }
   };
   return (
     <Modal title={`Due payment & challan · ${v.stock_code}`} onClose={onClose} footer={<button className="btn" onClick={onClose}>Close</button>}>
@@ -82,7 +84,7 @@ function PurchasePayments({ id, onClose, onChanged }) {
       </div>
       {(v.purchase_due > 0 || v.challan_due > 0) ? (
         <div className="fgrid" style={{ marginTop: 12 }}>
-          <div className="field"><label>Payment for</label><select value={pay.kind} onChange={(e) => setPay({ ...pay, kind: e.target.value })}>
+          <div className="field"><label>Payment for</label><select value={kind} onChange={(e) => setPay({ ...pay, kind: e.target.value })}>
             {v.purchase_due > 0 && <option value="due">Due payment to seller</option>}
             {v.challan_due > 0 && <option value="challan">Pay off unpaid challan</option>}
           </select></div>
