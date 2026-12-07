@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'net.bkmotors.erp'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'net.bkmotors.erp'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            // Sideloaded showroom app: keep this keystore so future APKs install as updates over the old one.
+            storeFile file('../bkmotors-release.jks')
+            storePassword 'bkmotors2026'
+            keyAlias 'bkmotors'
+            keyPassword 'bkmotors2026'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
