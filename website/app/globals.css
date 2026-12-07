@@ -290,5 +290,5 @@ select:focus, input:focus, textarea:focus { border-color: var(--red); }
 .emi-break div.sum { border-top: 1px solid var(--line); margin-top: 2px; padding-top: 6px; color: #fff; }
 .hero .cta .rc-btn { border-color: var(--red, #e10600); }
 #rc-track { scroll-margin-top: 90px; }
-.copy .devby { display: block; margin-top: 6px; opacity: .85; }
+.copy .devby { display: block; margin-top: 6px; opacity: .85; white-space: nowrap; }
 .copy .devby a { color: var(--red, #e10600); font-weight: 700; }

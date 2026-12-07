@@ -18,7 +18,7 @@ export default function Footer() {
       <div><h5>Visit us</h5><p className="muted">{s.address}</p><a href={telLink(site)}><Ic n="phone" /> {s.phone}</a><a href={waLink(site)} target="_blank" rel="noreferrer"><Ic n="whatsapp" /> WhatsApp</a><a href={`mailto:${s.email}`}><Ic n="mail" /> {s.email}</a>{s.map_link && <a href={s.map_link} target="_blank" rel="noreferrer"><Ic n="pin" /> Google Maps</a>}{s.facebook && <a href={s.facebook} target="_blank" rel="noreferrer"><Ic n="facebook" /> Facebook</a>}{s.youtube && <a href={s.youtube} target="_blank" rel="noreferrer"><Ic n="youtube" /> YouTube</a>}</div>
     </div>
     <div className="wrap copy">© {new Date().getFullYear()} {s.business_name} · Pre-owned 2 &amp; 4 wheeler showroom · {s.tagline} · <Link href="/terms/">Terms &amp; conditions</Link>
-      <span className="devby">Developed by <a href="https://customesolution.com" target="_blank" rel="noopener">CustomE Solution</a></span></div>
+      <span className="devby">Developed by <a href="https://customesolution.com" target="_blank" rel="noopener">Custom E Solution</a></span></div>
     </footer>
   );
 }

@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -23,3 +26,13 @@ jobs:
         run: cp android/app/build/outputs/apk/release/app-release.apk BK-Motors-ERP.apk
       - uses: actions/upload-artifact@v4
         with: { name: BK-Motors-ERP-apk, path: BK-Motors-ERP.apk }
+      - name: Put the APK on the website (bkmotors.net/app/BK-Motors-ERP.apk)
+        run: |
+          mkdir -p website/public/app
+          cp BK-Motors-ERP.apk website/public/app/BK-Motors-ERP.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/public/app/BK-Motors-ERP.apk
+          git commit -m "Android app build ${GITHUB_SHA::7}" || exit 0
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
