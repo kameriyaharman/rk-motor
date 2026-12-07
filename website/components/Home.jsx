@@ -1,4 +1,5 @@
 'use client';
+import { BUDGETS } from '@/lib/budgets';
 import { Ic } from '@/components/Icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -25,21 +26,19 @@ export function HeroStats() {
 
 export function QuickSearch() {
   const router = useRouter();
-  const [q, setQ] = useState({ type: '', brand: '', budget: '', year: '' });
+  const [q, setQ] = useState({ type: '', brand: '', budget: '' });
   const go = () => {
     const p = new URLSearchParams();
     if (q.type) p.set('type', q.type);
     if (q.brand) p.set('brand', q.brand);
-    if (q.budget) { const [a, b] = q.budget.split('-'); p.set('min_price', a); if (b) p.set('max_price', b); }
-    if (q.year) p.set('year_from', q.year);
+    if (q.budget) { const [a, b] = q.budget.split('-'); if (a) p.set('min_price', a); if (b) p.set('max_price', b); }
     router.push('/vehicles/?' + p.toString());
   };
   return (
     <div className="search-bar" style={{ marginTop: 0 }}>
       <label>Vehicle type<select value={q.type} onChange={(e) => setQ({ ...q, type: e.target.value })}><option value="">Bike / Scooty</option><option>Bike</option><option>Scooty</option></select></label>
       <label>Brand<select value={q.brand} onChange={(e) => setQ({ ...q, brand: e.target.value })}><option value="">All brands</option>{['Royal Enfield', 'KTM', 'Honda', 'Yamaha', 'Hero', 'Bajaj', 'TVS', 'Suzuki'].map((b) => <option key={b}>{b}</option>)}</select></label>
-      <label>Budget<select value={q.budget} onChange={(e) => setQ({ ...q, budget: e.target.value })}><option value="">Any budget</option><option value="0-50000">Under ₹50,000</option><option value="50000-75000">₹50,000 – ₹75,000</option><option value="75000-100000">₹75,000 – ₹1,00,000</option><option value="100000-150000">₹1,00,000 – ₹1,50,000</option><option value="150000">Above ₹1,50,000</option></select></label>
-      <label>Year<select value={q.year} onChange={(e) => setQ({ ...q, year: e.target.value })}><option value="">Any year</option><option value="2023">2023 & newer</option><option value="2021">2021 & newer</option><option value="2019">2019 & newer</option></select></label>
+      <label>Budget<select value={q.budget} onChange={(e) => setQ({ ...q, budget: e.target.value })}><option value="">Any budget</option>{BUDGETS.map(([a, b, l]) => <option key={l} value={`${a}-${b}`}>{l}</option>)}</select></label>
       <button className="btn red" onClick={go}><Ic n="search" /> Search vehicles</button>
     </div>
   );

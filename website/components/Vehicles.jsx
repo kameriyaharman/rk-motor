@@ -1,4 +1,5 @@
 'use client';
+import { BUDGETS } from '@/lib/budgets';
 import { Ic } from '@/components/Icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -41,13 +42,8 @@ export default function Vehicles() {
           <h5>Brand</h5>
           {(data?.facets.brands || []).map((b) => <label className="ck" key={b.name}><input type="checkbox" checked={brands.includes(b.name)} onChange={() => toggleBrand(b.name)} />{b.name} ({b.n})</label>)}
           <h5>Budget (₹)</h5>
-          <div className="row2"><input placeholder="Min" inputMode="numeric" defaultValue={q.min_price} onBlur={(e) => set({ min_price: e.target.value })} /><input placeholder="Max" inputMode="numeric" defaultValue={q.max_price} onBlur={(e) => set({ max_price: e.target.value })} /></div>
-          <h5>Year of registration</h5>
-          {radio('year_from', '', 'Any')}{radio('year_from', '2023', '2023 & newer')}{radio('year_from', '2021', '2021 & newer')}{radio('year_from', '2018', '2018 & newer')}
-          <h5>KM driven</h5>
-          {radio('km_max', '', 'Any')}{radio('km_max', '10000', 'Under 10,000')}{radio('km_max', '25000', 'Under 25,000')}{radio('km_max', '50000', 'Under 50,000')}
-          <h5>Owner</h5>
-          {radio('owner', '', 'Any')}{radio('owner', '1', '1st owner')}{radio('owner', '2', '2nd owner')}
+          <label className="ck"><input type="radio" name="budget" checked={!q.min_price && !q.max_price} onChange={() => set({ min_price: '', max_price: '' })} />Any budget</label>
+          {BUDGETS.map(([a, b, l]) => <label className="ck" key={l}><input type="radio" name="budget" checked={(q.min_price || '') === a && (q.max_price || '') === b} onChange={() => set({ min_price: a, max_price: b })} />{l}</label>)}
           <h5>Payment</h5>
           {radio('payment', '', 'Any')}{radio('payment', 'finance', 'Finance available')}{radio('payment', 'cash', 'Only cash')}
           <button className="btn full" style={{ marginTop: 14 }} onClick={() => router.push('/vehicles/')}>Clear filters</button>

@@ -59,7 +59,7 @@ section { padding: 64px 0; }
 .stats div { border-left: 2px solid var(--red); padding-left: 12px; }
 .stats b { font-size: 28px; display: block; } .stats small { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-.search-bar { margin-top: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; }
+.search-bar { margin-top: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; }
 .search-bar label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); gap: 4px; }
 @media (max-width: 800px) { .search-bar { grid-template-columns: 1fr 1fr; } .search-bar .btn { grid-column: 1 / -1; } }
 select, input, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; outline: none; width: 100%; }
