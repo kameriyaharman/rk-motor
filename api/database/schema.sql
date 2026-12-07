@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS purchase_payments (
   kind ENUM('due','challan') NOT NULL DEFAULT 'due',
   pay_date DATE NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
-  account_id INT NOT NULL,
+  account_id INT NULL,               -- NULL = challan waived off / revoked (no cash or bank movement)
   note VARCHAR(255) NULL,
   INDEX (vehicle_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

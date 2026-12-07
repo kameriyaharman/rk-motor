@@ -77,7 +77,7 @@ function PurchasePayments({ id, onClose, onChanged }) {
         <div className="card">
           <h4>Payments made later</h4>
           {v.payments.length ? v.payments.map((p) => (
-            <div className="kv" key={p.id}><span>{dmy(p.pay_date)} · {p.kind === 'due' ? 'Due paid' : 'Challan paid'} · {p.account_name}</span>
+            <div className="kv" key={p.id}><span>{dmy(p.pay_date)} · {p.kind === 'due' ? 'Due paid' : Number(p.waived) ? 'Challan waived off' : 'Challan paid'}{Number(p.waived) ? '' : ` · ${p.account_name}`}{p.note ? ` · ${p.note}` : ''}</span>
               <span>{inr(p.amount)} <button className="btn small ghost" onClick={async () => { if (confirm('Remove this payment?')) { await api(`vehicles/${id}/payments/${p.id}`, { method: 'DELETE' }); load(); onChanged(); } }}>✕</button></span></div>
           )) : <div className="muted">No later payments</div>}
         </div>
@@ -90,9 +90,9 @@ function PurchasePayments({ id, onClose, onChanged }) {
           </select></div>
           <div className="field"><label>Date</label><input type="date" value={pay.pay_date} onChange={(e) => setPay({ ...pay, pay_date: e.target.value })} /></div>
           <div className="field"><label>Amount (left {inr(left)})</label><input type="number" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></div>
-          <div className="field"><label>Paid from</label><select value={pay.account_id} onChange={(e) => setPay({ ...pay, account_id: e.target.value })}><option value="">— select —</option>{meta.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+          <div className="field"><label>Paid from</label><select value={pay.account_id} onChange={(e) => setPay({ ...pay, account_id: e.target.value })}><option value="">— select —</option>{kind === 'challan' && <option value="waive">No payment — waive off / revoke challan</option>}{meta.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
           <div className="field"><label>Note</label><input value={pay.note} onChange={(e) => setPay({ ...pay, note: e.target.value })} /></div>
-          <div className="field"><label>&nbsp;</label><button className="btn primary" onClick={add}>Record payment</button></div>
+          <div className="field"><label>&nbsp;</label><button className="btn primary" onClick={add}>{kind === 'challan' && pay.account_id === 'waive' ? 'Waive off challan' : 'Record payment'}</button></div>
           {err && <div style={{ gridColumn: '1 / -1' }}><Err msg={err} /></div>}
         </div>
       ) : <div className="ok-msg" style={{ marginTop: 12 }}>Nothing due on this purchase.</div>}

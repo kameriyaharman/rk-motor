@@ -205,7 +205,7 @@ route('DELETE', 'vehicles/{id}', function ($a) {
 route('GET', 'vehicles/{id}/payments', function ($a) {
     require_admin();
     $v = vehicle_by_id((int) $a['id']);
-    $v['payments'] = rows('SELECT pp.*, a.name account_name FROM purchase_payments pp JOIN accounts a ON a.id = pp.account_id WHERE pp.vehicle_id = ? ORDER BY pp.pay_date, pp.id', [$v['id']]);
+    $v['payments'] = rows("SELECT pp.*, COALESCE(a.name, 'Waived off (no payment)') account_name, pp.account_id IS NULL waived FROM purchase_payments pp LEFT JOIN accounts a ON a.id = pp.account_id WHERE pp.vehicle_id = ? ORDER BY pp.pay_date, pp.id", [$v['id']]);
     return $v;
 });
 
@@ -218,10 +218,12 @@ route('POST', 'vehicles/{id}/payments', function ($a) {
     if ($amt <= 0) fail('Enter the amount');
     $left = $kind === 'due' ? $v['purchase_due'] : $v['challan_due'];
     if ($amt > $left + 0.001) fail($kind === 'due' ? "Only ₹$left is due to the seller" : "Only ₹$left challan is unpaid");
-    $acc = require_account($b['account_id'] ?? null) ?? fail('Choose cash or the bank it was paid from');
+    // Challan can be waived off / revoked (seller or customer paid it, or the vehicle went with the challan): no cash or bank moves.
+    $waive = $kind === 'challan' && (($b['account_id'] ?? '') === 'waive' || !empty($b['waive']));
+    $acc = $waive ? null : (require_account($b['account_id'] ?? null) ?? fail('Choose cash or the bank it was paid from'));
     $date = date_or_null($b['pay_date'] ?? null) ?? date('Y-m-d');
     $pid = insert('purchase_payments', ['vehicle_id' => $v['id'], 'kind' => $kind, 'pay_date' => $date, 'amount' => $amt, 'account_id' => $acc, 'note' => str_or_null($b['note'] ?? null)]);
-    ledger_sync('purchase_payment', $pid, $v['stock_code'], [[$date, 'out', $amt, $acc, $kind === 'due' ? 'Purchase due paid · ' . ($v['seller_name'] ?: 'seller') : 'Challan paid']]);
+    if (!$waive) ledger_sync('purchase_payment', $pid, $v['stock_code'], [[$date, 'out', $amt, $acc, $kind === 'due' ? 'Purchase due paid · ' . ($v['seller_name'] ?: 'seller') : 'Challan paid']]);
     return vehicle_by_id($v['id']);
 });
 

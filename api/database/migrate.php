@@ -41,6 +41,11 @@ q("UPDATE name_transfers SET to_status = 'Payment due' WHERE to_status = 'TO pay
 
 q("UPDATE vehicles SET source_from = 'User' WHERE source_from = 'Used'");
 
+// v6: challan can be waived off (purchase_payments.account_id NULL)
+if (val("SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'purchase_payments' AND COLUMN_NAME = 'account_id'") === 'NO') {
+    db()->exec('ALTER TABLE purchase_payments MODIFY account_id INT NULL');
+}
+
 // v5: staff private notes
 db()->exec("CREATE TABLE IF NOT EXISTS user_notes (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, entity VARCHAR(20) NOT NULL,
   entity_id INT NOT NULL, note TEXT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
