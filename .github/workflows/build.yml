@@ -1,6 +1,6 @@
-# Builds everything on GitHub 
-# Actions tab → "Build deploy bundle" → Run workflow → download the artifacts when it finishes.
-# Optional: Settings → Secrets and variables → Actions → Variables → API_URL (default: Railway live URL; set https://bkmotors.in/api after moving to own domain)
+# Builds everything on every push to main and publishes it to the `hosting-build` branch.
+# The BigRock server (bkmotors.net) checks that branch every 5 minutes and goes live automatically.
+# The same bundle is also attached to each run as an artifact (Actions tab → run → artifacts).
 name: Build deploy bundle
 
 on:
@@ -8,35 +8,55 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
+concurrency:
+  group: hosting-build
+  cancel-in-progress: true
+
 jobs:
   bundle:
     runs-on: ubuntu-latest
     env:
-      API_URL: ${{ vars.API_URL || 'https://bkmotors.up.railway.app/api' }}
+      # Same-origin API: website at /, ERP at /erp/, admin at /admin/, API at /api/
+      API_URL: /api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Build ERP
+      - name: Build ERP + admin
         working-directory: erp
         run: |
           npm ci || npm install
-          VITE_API_URL="$API_URL" npm run build
+          VITE_API_URL="$API_URL" npx vite build
+          VITE_API_URL="$API_URL" npx vite build --config vite.admin.config.js
       - name: Build website
-        working-directory: website
         run: |
+          cp api/content/default.json website/lib/content.default.json
+          cd website
           npm ci || npm install
-          NEXT_PUBLIC_API_URL="$API_URL" npm run build
+          NEXT_PUBLIC_API_URL="$API_URL" npx next build
       - name: Make upload bundle
         run: |
-          mkdir -p bundle/public_html bundle/erp
-          cp -r website/out/. bundle/public_html/
-          cp -r api bundle/public_html/api
-          rm -rf bundle/public_html/api/tests bundle/public_html/api/config.php
-          cp -r erp/dist/. bundle/erp/
-          mkdir -p bundle/public_html/admin && cp -r erp/dist-admin/. bundle/public_html/admin/
-          sed -i "s#https://bkmotors.in/api#$API_URL#" bundle/erp/config.js bundle/public_html/admin/config.js
+          B=bundle/public_html
+          mkdir -p $B/erp $B/admin
+          cp -r website/out/. $B/
+          cp -r erp/dist/. $B/erp/
+          cp -r erp/dist-admin/. $B/admin/
+          cp -r api $B/api
+          rm -rf $B/api/tests $B/api/config.php
+          sed -i "s#https://bkmotors.in/api#$API_URL#" $B/erp/config.js $B/admin/config.js
           cp DEPLOY.md bundle/
+      - name: Publish to hosting-build branch
+        run: |
+          cd bundle/public_html
+          printf '# BK Motors hosting build\nAuto-built from main %s for bkmotors.net (BigRock). Do not edit by hand.\n' "${GITHUB_SHA::7}" > README-BUILD.md
+          git init -q -b hosting-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Hosting build from main ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" hosting-build
       - uses: actions/upload-artifact@v4
         with: { name: bkmotors-upload-bundle, path: bundle }
-

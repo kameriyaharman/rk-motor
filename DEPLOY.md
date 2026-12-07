@@ -1,5 +1,15 @@
 # Deploying BK Motors on Linux shared hosting (cPanel)
 
+## Live setup (bkmotors.net on BigRock) — automatic
+
+- Push to `main` → GitHub Actions ("Build deploy bundle") builds website + ERP + admin and force-pushes the result to the `hosting-build` branch.
+- The BigRock cPanel account runs `~/bkm-deploy.sh` from cron every 5 minutes. When `hosting-build` has a new commit it syncs it into `~/bkmotors.net/` and runs `api/database/migrate.php`.
+- Never touched by deploys: `api/config.php` (DB details), `api/uploads/` (photos), the database data.
+- Go live right away instead of waiting: cPanel → Terminal → `bash ~/bkm-deploy.sh force`
+- Deploy log: `~/bkm-deploy.log`
+
+The manual steps below are for a fresh server.
+
 Everything runs on ordinary shared hosting: **PHP 8.0+ and MySQL / MariaDB**. No Node.js is needed on the server.
 
 ```
