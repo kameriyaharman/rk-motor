@@ -52,7 +52,8 @@ function PurchasePayments({ id, onClose, onChanged }) {
   const [v, setV] = useState(null);
   const [err, setErr] = useState('');
   const [pay, setPay] = useState({ kind: 'due', pay_date: today(), amount: '', account_id: '', note: '' });
-  const load = () => api(`vehicles/${id}/payments`).then((r) => { setV(r); setPay((p) => ({ ...p, kind: r.purchase_due > 0 ? 'due' : 'challan' })); }).catch((e) => setErr(e.message));
+  const cashId = meta.accounts.find((a) => a.type === 'cash')?.id || '';
+  const load = () => api(`vehicles/${id}/payments`).then((r) => { setV(r); setPay((p) => ({ ...p, kind: r.purchase_due > 0 ? 'due' : 'challan', account_id: p.account_id || cashId })); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, [id]);
   if (!v) return <Modal title="Payments" onClose={onClose}><Err msg={err} />Loading…</Modal>;
   const left = pay.kind === 'due' ? v.purchase_due : v.challan_due;
@@ -90,6 +91,7 @@ function PurchasePayments({ id, onClose, onChanged }) {
           <div className="field"><label>Paid from</label><select value={pay.account_id} onChange={(e) => setPay({ ...pay, account_id: e.target.value })}><option value="">— select —</option>{meta.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
           <div className="field"><label>Note</label><input value={pay.note} onChange={(e) => setPay({ ...pay, note: e.target.value })} /></div>
           <div className="field"><label>&nbsp;</label><button className="btn primary" onClick={add}>Record payment</button></div>
+          {err && <div style={{ gridColumn: '1 / -1' }}><Err msg={err} /></div>}
         </div>
       ) : <div className="ok-msg" style={{ marginTop: 12 }}>Nothing due on this purchase.</div>}
     </Modal>
