@@ -13,10 +13,11 @@
               linear-gradient(225deg, transparent 0 21%, var(--red) 21.2% 27%, transparent 27.2%),
               linear-gradient(225deg, transparent 0 31%, var(--navy) 31.2% 33.5%, transparent 33.7%); }
 .b3-ihead { display: flex; align-items: center; gap: 4mm; position: relative; }
-.b3-ilogo { width: 44mm; height: auto; object-fit: contain; }
+.b3-ilogo { width: 40mm; height: auto; object-fit: contain; }
 .b3-ititle { flex: 1; text-align: center; padding-right: 18mm; }
-.b3-om { display: flex; align-items: center; justify-content: center; gap: 3mm; color: var(--red); font: italic 700 15px Georgia, 'Times New Roman', serif; }
-.b3-om span { height: 1.5px; width: 34mm; background: var(--red); }
+.b3-om { display: flex; align-items: center; justify-content: center; gap: 3mm; color: var(--red); font: italic 700 16px Georgia, 'Times New Roman', serif; line-height: 1;
+  margin: 0 40mm 1.5mm 12mm; position: relative; z-index: 1; }
+.b3-om span { flex: 1; height: 1.6px; background: var(--red); }
 .b3-ititle h1 { margin: 1mm 0 0; font: 800 46px/1 'Roboto Condensed', Arial, sans-serif; letter-spacing: .5px; color: var(--navy); }
 .b3-tag { font-weight: 800; font-size: 15px; color: var(--ink); margin-top: 1.5mm; }
 .b3-ad { font-size: 12px; font-weight: 600; margin-top: 1.5mm; white-space: nowrap; letter-spacing: -.1px; }
@@ -56,7 +57,7 @@
 .b3-imp span { font-style: italic; font-weight: 700; padding: 0 3mm; color: var(--ink); }
 .b3-isig { position: absolute; left: 9mm; right: 9mm; bottom: 16mm; display: grid; grid-template-columns: 1fr 52mm 1fr; align-items: end; gap: 6mm; height: 28mm; }
 .b3-isig > div { border-top: 1.8px solid var(--navy); text-align: center; font-weight: 800; font-size: 16px; color: var(--navy); padding-top: 1.5mm; margin-bottom: 4mm; }
-.b3-bikeart { width: 52mm; height: 28mm; }
+.b3-bikeart { width: 52mm; height: auto; align-self: center; opacity: .9; }
 .b3-ifoot { position: absolute; left: 0; right: 0; bottom: 0; height: 14mm; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; gap: 5mm;
   font-size: 16px; font-weight: 700; border-top: 2px solid var(--red); }
 .b3-ifoot::before, .b3-ifoot::after { content: ''; position: absolute; top: 0; bottom: 0; width: 26mm;
@@ -68,7 +69,7 @@
 .b3-dn, .b3-tc { padding: 7mm 11mm 6mm; }
 .b3-dhead { display: flex; align-items: center; justify-content: space-between; }
 .b3-brand { display: flex; align-items: center; gap: 4mm; }
-.b3-brand img { width: 34mm; height: auto; }
+.b3-brand img { width: 32mm; height: auto; }
 .b3-vr { width: 1.6px; align-self: stretch; background: var(--navy); margin: 1mm 0; }
 .b3-bname { display: flex; flex-direction: column; align-items: center; }
 .b3-bname b { font: italic 800 48px/1 'Roboto Condensed', Arial, sans-serif; color: var(--navy); letter-spacing: -.5px; }
@@ -101,7 +102,7 @@
 
 /* ---------- Bengali terms ---------- */
 .b3-tc { font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Vrinda', 'Shonar Bangla', sans-serif; padding-top: 6mm; }
-.b3-tc .b3-brand img { width: 34mm; }
+.b3-tc .b3-brand img { width: 30mm; }
 .b3-tc .b3-bname b { font-size: 42px; }
 .b3-tc .b3-bname i { font-size: 17px; }
 .b3-pill.bn span { font: 800 24px/1.15 'Noto Sans Bengali', 'Nirmala UI', sans-serif; letter-spacing: 0; padding: 1mm 14mm; }

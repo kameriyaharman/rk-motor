@@ -38,17 +38,11 @@ const ICONS = {
 const Ic = ({ n }) => <span className="b3-ic">{ICONS[n]}</span>;
 
 /* Faint motorcycle line drawing used between the invoice signatures. */
-const BikeArt = () => (
-  <svg viewBox="0 0 220 120" className="b3-bikeart" fill="none" stroke="#9fb0d6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="45" cy="85" r="30" /><circle cx="45" cy="85" r="12" /><circle cx="175" cy="85" r="30" /><circle cx="175" cy="85" r="12" />
-    <path d="M45 85l38-38h40l22 18 30 20M83 47l-8-14h-18M123 47l14-22 20 3M100 60h45l-15 25H70" />
-    <path d="M150 28c12-8 30-6 40 4" />
-  </svg>
-);
+const BikeArt = () => <img src="./print-bike.png" alt="" className="b3-bikeart" />;
 
 const Brand = ({ b }) => (
   <div className="b3-brand">
-    <img src="./logo.png" alt="BK Motors" />
+    <img src="./logo-print.png" alt="BK Motors" />
     <div className="b3-vr" />
     <div className="b3-bname">
       <b>BK MOTORS</b>
@@ -97,10 +91,10 @@ export default function PrintSale() {
       {show('invoice') && (
         <section className="b3-page b3-inv">
           <div className="b3-corner" />
+          <div className="b3-om"><span />|| Om Shri Ganeshay Namo ||<span /></div>
           <header className="b3-ihead">
-            <img src="./logo.png" alt="BK Motors" className="b3-ilogo" />
+            <img src="./logo-print.png" alt="BK Motors" className="b3-ilogo" />
             <div className="b3-ititle">
-              <div className="b3-om"><span />|| Om Shri Ganeshay Namo ||<span /></div>
               <h1>B.K. MOTORS</h1>
               <div className="b3-tag">PREMIUM USED BIKE &amp; SCOOTY SALE / PURCHASE / EXCHANGE</div>
               <div className="b3-ad"><Ic n="pin" />{b.address}</div>
