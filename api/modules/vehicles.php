@@ -130,7 +130,8 @@ route('GET', 'vehicles', function () {
             SUM(status = 'Ready to sell') ready FROM vehicles WHERE status <> 'Sold'");
     } else {
         $pp = [];
-        $dw = date_range('purchase_date', $pp) ?: (function () use (&$pp) { [$f, $t] = month_bounds(); $pp = [$f, $t]; return ' AND purchase_date BETWEEN ? AND ?'; })();
+        // Boxes follow the list: selected dates, or every purchase when the dates are blank.
+        $dw = date_range('purchase_date', $pp);
         $res['summary'] = row("SELECT COUNT(*) purchased,
             COALESCE(SUM(vehicle_price + brokerage + transport + other_expenses),0) total_expense,
             COALESCE(SUM(paid_cash),0) cash_expense, COALESCE(SUM(paid_account),0) account_expense,

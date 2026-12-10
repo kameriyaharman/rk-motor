@@ -149,7 +149,7 @@ export default function Purchase() {
       <ListPage endpoint="vehicles" columns={cols} frozen={1} reload={reload} exportName="purchase" dateRange="open" searchPlaceholder="Search stock ID, model, reg no, seller…"
         filters={[{ key: 'vehicle_type', label: 'Vehicle type', options: 'vehicle_type' }, { key: 'payment', label: 'Due payment', options: ['Due', 'Paid'] }, { key: 'challan', label: 'Challan', options: ['Unpaid challan', 'No challan due'] }]}
         boxes={(s) => <Boxes items={[
-          { icon: '🛒', label: 'Total purchased', value: s.purchased ?? 0, sub: 'selected dates · this month if blank' },
+          { icon: '🛒', label: 'Total purchased', value: s.purchased ?? 0, sub: 'selected dates · all if blank' },
           { icon: '💸', label: 'Total purchase expense', value: inr(s.total_expense), sub: 'vehicle purchase only' },
           { icon: '💵', label: 'Total cash expense', value: inr(s.cash_expense), sub: 'incl. due paid later' },
           { icon: '🏛', label: 'Total A/C expense', value: inr(s.account_expense), sub: 'incl. due paid later' },
