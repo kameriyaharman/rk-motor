@@ -16,7 +16,7 @@ export default function Gallery() {
           {list.map((g) => g.url ? (
             <a key={g.id} href={g.url} target="_blank" rel="noreferrer"><img src={g.url} alt={g.caption || 'BK Motors'} loading="lazy" />{g.caption && <div className="cap">{g.caption}</div>}</a>
           ) : (
-            <a key={g.id} href={g.video_url} target="_blank" rel="noreferrer" style={{ padding: 30, textAlign: 'center' }}><Ic n="play" /> Watch video{g.caption && <div className="cap">{g.caption}</div>}</a>
+            <a key={g.id} href={g.video_url} target="_blank" rel="noreferrer"><div className="vid"><Ic n="play" /> Watch video</div>{g.caption && <div className="cap">{g.caption}</div>}</a>
           ))}
         </div>
       )}
