@@ -1,0 +1,10 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+</IfModule>
+
+# Android app download
+AddType application/vnd.android.package-archive .apk
